@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>配置 - LinkPlay 听书管家</title>
+    <link rel="icon" href="static/favicon.jpg" type="image/x-icon" />
+    <link rel="stylesheet" href="/static/vendor/element-plus.min.css">
+    <style>
+        html, body { height: 100%; margin: 0; background: #f5f7fa; }
+        #app { height: 100vh; }
+        .el-container { height: 100%; }
+        .el-aside { background: #304156; overflow: hidden; }
+        .el-main { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .el-menu-item.is-active { background-color: #516072 !important; }
+        .breadcrumb-bar { padding: 14px 24px 0 24px; flex-shrink: 0; }
+        .content-area { flex: 1; padding: 14px 24px 24px 24px; overflow-y: auto; }
+        
+        .page-title { font-size: 22px; font-weight: 600; color: #303133; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        
+        .config-card { border-radius: 8px; margin: auto; margin-bottom: 16px; max-width: 800px;  }
+        .config-card .el-card__body { padding: 24px; }
+        
+        .section-title { 
+            font-size: 16px; 
+            font-weight: 560; 
+            color: #303133; 
+            padding-bottom: 12px; 
+            border-bottom: 2px solid #409eff; 
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .form-row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+        .form-row .el-form-item { flex: 1; min-width: 180px; margin-bottom: 0; }
+        .form-row .el-form-item.small { flex: 0 0 160px; }
+        
+        .help-text { font-size: 13px; color: #909399; margin-top: -8px; margin-bottom: 12px; line-height: 1.5; }
+        
+        .action-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+        
+        .save-bar { margin-top: 44px; display: flex; gap: 12px; align-items: center; }
+        .save-bar button { margin: auto; }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <el-container style="height:100vh">
+            <el-aside width="225px" style="background: #304156;">
+                {[% include 'nav.html' %]}
+            </el-aside>
+            <el-main>
+                <!-- 面包屑 -->
+                <div class="breadcrumb-bar">
+                    <el-breadcrumb separator="/">
+                        <el-breadcrumb-item><a href="/">首页</a></el-breadcrumb-item>
+                        <el-breadcrumb-item>配置</el-breadcrumb-item>
+                    </el-breadcrumb>
+                </div>
+
+                <!-- 内容区 -->
+                <div class="content-area">                    
+                    <!-- 区块1：网络音响 -->
+                    <el-card shadow="never" class="config-card">
+                        <div class="section-title">📡 网络音响 - LinkPlay</div>
+                        
+                        <div class="form-row">
+                            <el-form-item label="设备 IP">
+                                <el-input v-model="form.linkplay_ip" placeholder="192.168.1.106" />
+                            </el-form-item>
+                            <el-form-item label="端口" class="small">
+                                <el-input-number v-model="form.linkplay_port" :min="1" :max="65535" controls-position="right" />
+                            </el-form-item>
+                            <el-form-item label="音量" class="small">
+                                <el-input-number v-model="form.volume" :min="0" :max="100" controls-position="right" />
+                            </el-form-item>
+                        </div>
+                        <div class="help-text">设备 IP 和端口用于控制音响，音量范围 0-100</div>
+                        
+                        <div class="action-bar">
+                            <el-button type="primary" @click="testDevice" :loading="testing">🔌 测试连接</el-button>
+                            <el-button type="success" @click="playTestSound" :disabled="!form.linkplay_ip || playingTest || isPlaying" :loading="playingTest">▶️ 播放测试音</el-button>
+                            <el-button type="danger" @click="stopTestSound" v-if="isPlaying">⏹️ 停止</el-button>
+                            <span v-if="isPlaying" style="color:#67c23a;font-weight:500;font-size:13px;">🔊 播放中...</span>
+                        </div>
+                    </el-card>
+                    
+                    <!-- 区块2：Http 服务 -->
+                    <el-card shadow="never" class="config-card">
+                        <div class="section-title">🌐 Http 服务</div>
+                        
+                        <div class="form-row">
+                            <el-form-item label="本机 IP">
+                                <el-input v-model="form.local_ip" placeholder="192.168.1.100" />
+                            </el-form-item>
+                            <el-form-item label="端口" class="small">
+                                <el-input-number v-model="form.local_port" :min="1" :max="65535" controls-position="right" />
+                            </el-form-item>
+                        </div>
+                        <el-form-item label="启用 HTTPS" style="margin-bottom:8px;">
+                            <el-switch v-model="form.use_https" />
+                        </el-form-item>
+                        <div class="help-text">如果代理服务配置了 SSL 证书，请开启 HTTPS。供 LinkPlay 设备访问音频文件的 HTTP 服务地址（1Panel 网站服务）</div>
+                    </el-card>
+                    
+                    <!-- 区块3：音频 -->
+                    <el-card shadow="never" class="config-card">
+                        <div class="section-title">🎵 音频</div>
+                        
+                        <el-form-item label="本地音频目录">
+                            <el-input v-model="form.audio_local_path" placeholder="/app/audio" />
+                        </el-form-item>
+                        <div class="help-text">容器内存放音频文件的根目录路径，子文件夹即为分类（如 三国演义、牛津拼读3）</div>
+                    </el-card>
+                    
+                    <!-- 保存按钮 -->
+                    <div class="save-bar">
+                        <el-button type="primary" size="large" @click="saveConfig" :loading="saving">💾 保存配置</el-button>
+                    </div>
+                </div>
+            </el-main>
+        </el-container>
+    </div>
+
+    <script src="/static/vendor/vue.global.prod.js"></script>
+    <script src="/static/vendor/element-plus.min.js"></script>
+    <script src="/static/vendor/element-plus-icons.min.js"></script>
+    <script src="/static/vendor/register.js"></script>
+    <script>
+        const { createApp, ref, reactive, onMounted, onUnmounted } = Vue;
+        const { ElMessage } = ElementPlus;
+
+        const app = createApp({
+            setup() {
+                const form = reactive({
+                    linkplay_ip: '{[ config.linkplay_ip ]}',
+                    linkplay_port: parseInt('{[ config.linkplay_port ]}') || 80,
+                    volume: parseInt('{[ config.volume ]}') || 70,
+                    local_ip: '{[ config.local_ip ]}',
+                    local_port: parseInt('{[ config.local_port ]}') || 8080,
+                    use_https: {[ 'true' if config.use_https else 'false' ]},
+                    audio_local_path: '{[ config.audio_local_path ]}'
+                });
+
+                const saving = ref(false);
+                const testing = ref(false);
+                const playingTest = ref(false);
+                const isPlaying = ref(false);
+                let autoStopTimer = null;
+                let statusPollTimer = null;
+
+                // 菜单
+                const activeMenu = ref(window.location.pathname);
+                function handleMenuSelect(index) {
+                    window.location.href = index;
+                }
+
+                // 保存配置
+                async function saveConfig() {
+                    saving.value = true;
+                    try {
+                        const resp = await fetch('/api/config', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify(form)
+                        });
+                        const result = await resp.json();
+                        if (result.success) {
+                            ElMessage.success('✅ 配置已保存成功');
+                        } else {
+                            ElMessage.error('❌ ' + (result.error || '保存失败'));
+                        }
+                    } catch (err) {
+                        ElMessage.error('❌ 网络错误: ' + err.message);
+                    } finally {
+                        saving.value = false;
+                    }
+                }
+
+                // 测试连接
+                async function testDevice() {
+                    testing.value = true;
+                    ElMessage.info('🔄 正在测试设备连接...');
+                    try {
+                        const resp = await fetch('/api/test', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                ip: form.linkplay_ip,
+                                port: form.linkplay_port
+                            })
+                        });
+                        const result = await resp.json();
+                        if (result.success) {
+                            ElMessage.success('✅ ' + (result.msg || '设备连接正常'));
+                        } else {
+                            ElMessage.error('❌ ' + (result.msg || '设备连接失败，请检查 IP 和端口'));
+                        }
+                    } catch (err) {
+                        ElMessage.error('❌ 请求失败: ' + err.message);
+                    } finally {
+                        testing.value = false;
+                    }
+                }
+
+                // 轮询播放状态
+                function startStatusPoll() {
+                    statusPollTimer = setInterval(async () => {
+                        try {
+                            const resp = await fetch('/api/status');
+                            const data = await resp.json();
+                            const state = data.play?.state;
+                            if (state === 'playing') {
+                                isPlaying.value = true;
+                                playingTest.value = false;
+                            } else if (state === 'stopped' || state === 'paused' || !state) {
+                                if (isPlaying.value) {
+                                    isPlaying.value = false;
+                                    playingTest.value = false;
+                                    ElMessage.success('✅ 测试音播放完成');
+                                }
+                                clearInterval(statusPollTimer);
+                                statusPollTimer = null;
+                            }
+                        } catch (err) {
+                            console.error('状态轮询失败:', err);
+                        }
+                    }, 2000);
+                }
+
+                // 播放测试音
+                async function playTestSound() {
+                    playingTest.value = true;
+                    ElMessage.info('🔄 正在准备播放测试音...');
+                    try {
+                        const resp = await fetch('/api/play-test', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({
+                                ip: form.linkplay_ip,
+                                port: form.linkplay_port
+                            })
+                        });
+                        const result = await resp.json();
+                        if (result.success) {
+                            ElMessage.success('✅ 测试音已推送');
+                            // 开始轮询播放状态
+                            startStatusPoll();
+                            // 设置超时保护
+                            autoStopTimer = setTimeout(() => {
+                                if (isPlaying.value) {
+                                    isPlaying.value = false;
+                                    playingTest.value = false;
+                                    if (statusPollTimer) {
+                                        clearInterval(statusPollTimer);
+                                        statusPollTimer = null;
+                                    }
+                                    ElMessage.warning('⏰ 测试音播放超时');
+                                }
+                            }, 25000);
+                        } else {
+                            playingTest.value = false;
+                            ElMessage.error('❌ ' + (result.error || '播放失败'));
+                        }
+                    } catch (err) {
+                        playingTest.value = false;
+                        ElMessage.error('❌ 请求失败: ' + err.message);
+                    }
+                }
+
+                // 停止测试音
+                async function stopTestSound() {
+                    if (autoStopTimer) {
+                        clearTimeout(autoStopTimer);
+                        autoStopTimer = null;
+                    }
+                    if (statusPollTimer) {
+                        clearInterval(statusPollTimer);
+                        statusPollTimer = null;
+                    }
+                    try {
+                        const resp = await fetch('/api/stop', {method: 'POST'});
+                        const result = await resp.json();
+                        if (result.success) {
+                            isPlaying.value = false;
+                            playingTest.value = false;
+                            ElMessage.success('✅ 测试音已手动停止');
+                        } else {
+                            ElMessage.error('❌ 停止失败: ' + (result.error || '未知错误'));
+                        }
+                    } catch (err) {
+                        ElMessage.error('❌ 请求失败: ' + err.message);
+                    }
+                }
+
+                onUnmounted(() => {
+                    if (autoStopTimer) clearTimeout(autoStopTimer);
+                    if (statusPollTimer) clearInterval(statusPollTimer);
+                });
+
+                return {
+                    form, saving, testing, playingTest, isPlaying,
+                    activeMenu, handleMenuSelect,
+                    saveConfig, testDevice, playTestSound, stopTestSound
+                };
+            }
+        });
+
+        app.use(ElementPlus);
+        app.use(EpIconPlugin);
+        app.mount('#app');
+    </script>
+</body>
+</html>

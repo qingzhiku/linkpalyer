@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>首页 - LinkPlay 听书管家</title>
+    <link rel="icon" href="static/favicon.jpg" type="image/x-icon" />
+    <link rel="stylesheet" href="/static/vendor/element-plus.min.css">
+    <style>
+        html, body { height: 100%; margin: 0; background: #f5f7fa; }
+        #app { height: 100vh; }
+        .el-container { height: 100%; }
+        .el-aside { background: #304156; overflow: hidden; }
+        .el-main { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .el-menu-item.is-active { background-color: #516072 !important; }
+        .breadcrumb-bar { padding: 14px 24px 0 24px; flex-shrink: 0; }
+        .content-area { flex: 1; padding: 14px 24px 24px 24px; min-width:1240px; overflow-y: auto; }
+        
+        /* 顶部两列布局 */
+        .top-layout { display: grid; grid-template-columns: 355px 1fr; gap: 14px; margin-bottom: 14px; }
+        
+        /* 设备信息卡片 */
+        .device-card { border-radius: 8px; }
+        .device-card .el-card__body { padding: 20px; }
+        .device-header { display: flex; align-items: center; gap: 12px; }
+        .device-icon { font-size: 33px; }
+        .device-name { font-size: 16px; font-weight: 610; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .device-details { margin-top: 13px; }
+        .device-detail-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+        .device-detail-item:last-child { border-bottom: none; }
+        .device-detail-label { color: #909399; }
+        .device-detail-value { color: #303133; font-weight: 510; }
+        
+        /* 统计卡片 - 两行三列 */
+        .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .stat-card { border-radius: 8px; }
+        .stat-card .el-card__body { padding: 13px 15px; display: flex; align-items: center; gap: 10px; }
+        .stat-icon-box { width: 39px; height: 39px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 19px; flex-shrink: 0; }
+        .stat-icon-box.green { background: #e6f7e6; }
+        .stat-icon-box.blue { background: #e6f0ff; }
+        .stat-icon-box.orange { background: #fff3e6; }
+        .stat-icon-box.purple { background: #f0e6ff; }
+        .stat-icon-box.red { background: #fde8e8; }
+        .stat-icon-box.teal { background: #e0f5f0; }
+        .stat-info { flex: 1; min-width: 0; }
+        .stat-value { font-size: 21px; font-weight: 650; line-height: 1.2; }
+        .stat-label { font-size: 12px; color: #909399; margin-top: 2px; }
+        
+        /* 音量显示 */
+        .volume-display { display: flex; align-items: center; gap: 6px; }
+        .volume-number { font-size: 21px; font-weight: 640; }
+        .volume-slider-wrap { flex: 1; min-width: 43px; }
+        
+        /* 当前播放卡片 */
+        .now-playing-card { 
+            border-radius: 8px; 
+            margin-bottom: 14px; 
+            min-width: 880px;
+        }
+        
+        .now-playing-card .el-card__body { 
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 330px;
+        }
+        
+        /* 播放卡片头部 */
+        .now-playing-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 22px;
+            border-bottom: 1px solid #ebeef5;
+        }
+        .now-playing-header-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            flex: 1;
+            min-width: 0;
+        }
+        .now-playing-header-right {
+            flex-shrink: 0;
+            margin-left: 14px;
+        }
+        .now-playing-header-icon { font-size: 21px; }
+        .now-playing-header-info { flex: 1; min-width: 0; }
+        .now-playing-header-title { 
+            font-size: 15px; 
+            font-weight: 545; 
+            color: #303133;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* 播放卡片中心内容 */
+        .now-playing-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 22px 28px 28px;
+        }
+        
+        .player-center {
+            width: 73%;
+            max-width: 585px;
+            min-width: 505px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        
+        /* 文件夹 - 进度条上方 */
+        .folder-display {
+            width: 100%;
+            text-align: center;
+            color: #909399;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 2px;
+        }
+        
+        .progress-section { width: 100%; }
+        
+        /* 时间 - 进度条下方 */
+        .time-display { 
+            display: flex; 
+            justify-content: space-between; 
+            width: 100%;
+            font-size: 14px; 
+            color: #606266; 
+            margin-top: 4px;
+        }
+        .time-current { color: #409eff; font-weight: 565; }
+        .time-total { color: #909399; }
+        
+        .control-buttons { 
+            display: flex; 
+            gap: 11px; 
+            flex-wrap: wrap; 
+            justify-content: center;
+            width: 100%;
+            margin-top: 6px;
+        }
+        .control-buttons .el-button { 
+            min-width: 83px; 
+            padding: 9px 17px;
+        }
+        
+        .empty-state { 
+            text-align: center; 
+            padding: 48px 0; 
+            color: #909399; 
+        }
+        .empty-state .el-icon { 
+            font-size: 46px; 
+            color: #dcdfe6; 
+            margin-bottom: 11px; 
+        }
+        
+        /* 底部双列 */
+        .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        
+        .history-card { border-radius: 8px; max-height: 465px; overflow: hidden; }
+        .history-card .el-card__body { padding: 15px; max-height: 385px; overflow-y: auto; }
+        .history-item { padding: 9px 12px; border-radius: 6px; cursor: pointer; transition: background 0.2s; margin-bottom: 4px; }
+        .history-item:hover { background: #f5f7fa; }
+        .history-item:last-child { margin-bottom: 0; }
+        .history-name { font-weight: 495; font-size: 14px; }
+        .history-meta { font-size: 13px; color: #909399; margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+        .history-progress { width: 59px; height: 4px; background: #e4e7ed; border-radius: 2px; overflow: hidden; }
+        .history-progress-fill { height: 100%; background: #409eff; border-radius: 2px; }
+        .history-empty { text-align: center; padding: 94px 0; color: #909399; }
+
+        /* 文件列表卡片 */
+        .files-card { border-radius: 8px; max-height: 466px; overflow: hidden; position: relative; }
+        .files-card .el-card__body { padding: 15px; max-height: 388px; overflow: hidden; }
+        .file-item { padding: 9px 12px; border-radius: 6px; display: flex; align-items: center; gap: 10px; }
+        .file-item:hover { background: #f5f7fa; }
+        .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+        .file-type-icon { font-size: 16px; flex-shrink: 0; }
+        .files-empty { text-align: center; padding: 99px 0; color: #909399; }
+        
+        /* 渐变遮罩 */
+        .files-gradient-mask {
+            position: absolute;
+            bottom: 62px;
+            left: 0;
+            right: 0;
+            height: 114px;
+            background: linear-gradient(to bottom, transparent, #ffffff);
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* 查看更多提示 */
+        .files-view-more {
+            position: absolute;
+            bottom: 64px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            color: #409eff;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px 13px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.88);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            transition: background 0.2s;
+        }
+        .files-view-more:hover {
+            background: #ecf5ff;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <el-container style="height:100vh">
+            <el-aside width="222px" style="background: #304156;">
+                {[% include 'nav.html' %]}
+            </el-aside>
+            <el-main>
+                <div class="breadcrumb-bar">
+                    <el-breadcrumb separator="/">
+                        <el-breadcrumb-item>首页</el-breadcrumb-item>
+                    </el-breadcrumb>
+                </div>
+                <div class="content-area">
+                    <!-- 顶部两列 -->
+                    <div class="top-layout">
+                        <!-- 设备信息卡片 -->
+                        <el-card shadow="never" class="device-card">
+                            <div class="device-header">
+                                <div class="device-icon">🔊</div>
+                                <div class="device-name">{{ deviceInfo.name || 'LinkPlay 设备' }}</div>
+                                <el-tag :type="play.online ? 'success' : 'danger'" size="default" effect="dark">
+                                    {{ play.online ? '在线' : '离线' }}
+                                </el-tag>
+                            </div>
+                            <div class="device-details">
+                                <div class="device-detail-item">
+                                    <span class="device-detail-label">设备 IP</span>
+                                    <span class="device-detail-value">{[ config.linkplay_ip ]}</span>
+                                </div>
+                                <div class="device-detail-item">
+                                    <span class="device-detail-label">服务 IP</span>
+                                    <span class="device-detail-value">{[ config.local_ip ]}</span>
+                                </div>
+                                <div class="device-detail-item">
+                                    <span class="device-detail-label">设备型号</span>
+                                    <span class="device-detail-value">{{ deviceInfo.model || '--' }}</span>
+                                </div>
+                                <div class="device-detail-item">
+                                    <span class="device-detail-label">固件版本</span>
+                                    <span class="device-detail-value">{{ deviceInfo.firmware || '--' }}</span>
+                                </div>
+                                <div class="device-detail-item">
+                                    <span class="device-detail-label">MAC 地址</span>
+                                    <span class="device-detail-value">{{ deviceInfo.mac || '--' }}</span>
+                                </div>
+                                <div class="device-detail-item">
+                                    <span class="device-detail-label">更新时间</span>
+                                    <span class="device-detail-value">{{ updateTime }}</span>
+                                </div>
+                            </div>
+                        </el-card>
+
+                        <!-- 统计卡片 -->
+                        <div class="stat-grid">
+                            <el-card shadow="never" class="stat-card">
+                                <div class="stat-icon-box green">🔌</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" :style="{color: play.online ? '#67c23a' : '#f56c6c'}">
+                                        {{ play.online ? '在线' : '离线' }}
+                                    </div>
+                                    <div class="stat-label">设备状态</div>
+                                </div>
+                            </el-card>
+                            <el-card shadow="never" class="stat-card">
+                                <div class="stat-icon-box blue">🎵</div>
+                                <div class="stat-info">
+                                    <div class="stat-value" :style="{color: stateColor}">{{ stateText }}</div>
+                                    <div class="stat-label">播放状态</div>
+                                </div>
+                            </el-card>
+                            <el-card shadow="never" class="stat-card">
+                                <div class="stat-icon-box red">🔊</div>
+                                <div class="stat-info">
+                                    <div class="volume-display">
+                                        <span class="volume-number">{{ play.volume ? play.volume : 0 }}</span>
+                                        <div class="volume-slider-wrap">
+                                            <el-slider v-model="play.volume" :min="0" :max="100" :step="1" size="small" @change="setVolume" />
+                                        </div>
+                                    </div>
+                                    <div class="stat-label">音量</div>
+                                </div>
+                            </el-card>
+                            <el-card shadow="never" class="stat-card">
+                                <div class="stat-icon-box orange">📜</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">{{ historyTotal }}</div>
+                                    <div class="stat-label">历史记录</div>
+                                </div>
+                            </el-card>
+                            <el-card shadow="never" class="stat-card">
+                                <div class="stat-icon-box purple">⏰</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">{{ taskCount }}</div>
+                                    <div class="stat-label">定时任务</div>
+                                </div>
+                            </el-card>
+                            <el-card shadow="never" class="stat-card">
+                                <div class="stat-icon-box teal">🔄</div>
+                                <div class="stat-info">
+                                    <div class="stat-value">{{ countdown }}s</div>
+                                    <div class="stat-label">刷新倒计时</div>
+                                </div>
+                            </el-card>
+                        </div>
+                    </div>
+
+                    <!-- 当前播放卡片 -->
+                    <el-card shadow="never" class="now-playing-card">
+                        <div class="now-playing-header">
+                            <div class="now-playing-header-left">
+                                <span class="now-playing-header-icon">📂</span>
+                                <div class="now-playing-header-info">
+                                    <div class="now-playing-header-title" v-if="play.url">{{ folderName }}</div>
+                                    <div class="now-playing-header-title" v-else style="color:#909399;">暂无播放</div>
+                                </div>
+                            </div>
+                            <div class="now-playing-header-right">
+                                <div class="folder-display" v-if="folderPath">
+                                    <span style="cursor:pointer;" @click="goToFolder(folderPath)">〉</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="now-playing-content">
+                            <div v-if="play.url" class="player-center">
+                                <!-- 文件夹 - 进度条上方 -->
+                                <div class="folder-display" v-if="fileName">
+                                    <span>🎵</span>
+                                    <span>{{ fileName }}</span>
+                                </div>
+                                
+                                <!-- 进度条 -->
+                                <div class="progress-section" v-if="play.duration_ms > 0">
+                                    <el-progress :percentage="progressPercent" :stroke-width="8" :color="progressColor" :show-text="false" />
+                                </div>
+                                
+                                <!-- 时间 - 进度条下方 -->
+                                <div class="time-display" v-if="play.duration_ms > 0">
+                                    <span class="time-current">{{ formatTime(play.position_ms) }}</span>
+                                    <span class="time-total">{{ formatTime(play.duration_ms) }}</span>
+                                </div>
+                                
+                                <!-- 控制按钮 -->
+                                <div class="control-buttons">
+                                    <el-button :disabled="!nav.prev" @click="prevTrack">⏮ 上一首</el-button>
+                                    <el-button v-else type="success" @click="resumePlay">▶ 播放</el-button>
+                                    <el-button :disabled="!nav.next" @click="nextTrack">⏭ 下一首</el-button>
+                                    <el-button type="danger" :disabled="!isPlaying" @click="forceStop">⏹ 停止</el-button>
+                                </div>
+                            </div>
+                            <div v-else class="empty-state">
+                                <el-icon><Headset /></el-icon>
+                                <p>当前没有播放内容</p>
+                                <el-button type="primary" @click="quickPlay">▶️ 快速播放</el-button>
+                            </div>
+                        </div>
+                    </el-card>
+
+                    <!-- 底部双列 -->
+                    <div class="bottom-grid">
+                        <el-card shadow="never" class="history-card">
+                            <template #header>
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:15px;font-weight:535;">📜 最近播放</span>
+                                    <el-tag size="default" type="info">{{ historyTotal }} 条</el-tag>
+                                </div>
+                            </template>
+                            <div v-if="history.length > 0">
+                                <div v-for="(item, idx) in history" :key="idx" class="history-item" @click="resumeFromUrl(item.url)">
+                                    <div class="history-name">{{ getFileName(item.url) }}</div>
+                                    <div class="history-meta">
+                                        <span>📂 {{ getFolderName(item.url) }}</span>
+                                        <span>⏱️ {{ formatTime(item.position_ms) }}</span>
+                                        <div class="history-progress" v-if="item.duration_ms > 0">
+                                            <div class="history-progress-fill" :style="{width: getProgress(item) + '%'}"></div>
+                                        </div>
+                                        <span style="margin-left:auto;">{{ item.timestamp || '' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-else class="history-empty">
+                                <el-icon><Clock /></el-icon>
+                                <p>暂无播放记录</p>
+                            </div>
+                        </el-card>
+
+                        <el-card shadow="never" class="files-card">
+                            <template #header>
+                                <div style="display:flex;justify-content:space-between;align-items:center;">
+                                    <span style="font-size:15px;font-weight:535;">📁 文件列表</span>
+                                    <div style="display:flex;align-items:center;gap:7px;">
+                                        <el-tag size="default" type="info">{{ rootFiles.length }} 个</el-tag>
+                                        <el-button size="small" type="primary" link @click="goToFilesPage">
+                                            查看全部 <el-icon><ArrowRight /></el-icon>
+                                        </el-button>
+                                    </div>
+                                </div>
+                            </template>
+                            <div v-if="rootFiles.length > 0" style="position:relative;">
+                                <div v-for="(f, idx) in rootFiles" :key="idx" class="file-item">
+                                    <span class="file-type-icon">{{ f.type === 'folder' ? '📁' : '🎵' }}</span>
+                                    <span class="file-name">{{ f.name }}</span>
+                                </div>
+                                <div class="files-gradient-mask" v-if="rootFiles.length > 6"></div>
+                                <div class="files-view-more" v-if="rootFiles.length > 6" @click="goToFilesPage">
+                                    👆 查看更多 → 文件管理
+                                </div>
+                            </div>
+                            <div v-else class="files-empty">暂无文件</div>
+                        </el-card>
+                    </div>
+                </div>
+            </el-main>
+        </el-container>
+
+        <!-- 快速播放对话框 -->
+        <el-dialog v-model="quickDialogVisible" title="▶️ 快速播放" width="395px">
+            <el-select v-model="selectedFolder" filterable placeholder="选择文件夹" style="width:100%">
+                <el-option v-for="f in folders" :key="f" :label="f" :value="f" />
+            </el-select>
+            <template #footer>
+                <el-button @click="quickDialogVisible=false">取消</el-button>
+                <el-button type="primary" @click="confirmQuickPlay" :disabled="!selectedFolder">播放</el-button>
+            </template>
+        </el-dialog>
+    </div>
+
+    <script src="/static/vendor/vue.global.prod.js"></script>
+    <script src="/static/vendor/element-plus.min.js"></script>
+    <script src="/static/vendor/element-plus-icons.min.js"></script>
+    <script src="/static/vendor/register.js"></script>
+    <script>
+        const { createApp, ref, computed, onMounted, onUnmounted } = Vue;
+        const { ElMessage } = ElementPlus;
+
+        const app = createApp({
+            setup() {
+                const play = ref({});
+                const history = ref([]);
+                const historyTotal = ref(0);
+                const deviceInfo = ref({});
+                const folders = ref([]);
+                const rootFiles = ref([]);
+                const updateTime = ref('--');
+                const quickDialogVisible = ref(false);
+                const selectedFolder = ref('');
+                const taskCount = ref(0);
+                const countdown = ref(3);
+                const activeMenu = ref(window.location.pathname);
+                let fastPollTimer = null;
+                let slowPollTimer = null;
+                let countdownTimer = null;
+
+                const deviceIp = computed(() => play.value.ip || '--');
+                const fileName = computed(() => {
+                    if (!play.value.url) return '';
+                    const parts = play.value.url.split('/');
+                    return decodeURIComponent(parts[parts.length - 1] || '');
+                });
+                const folderName = computed(() => {
+                    if (!play.value.url) return '';
+                    const parts = play.value.url.split('/');
+                    return decodeURIComponent(parts[parts.length - 2] || '');
+                });
+                const folderPath = computed(() => {
+                    if (!play.value.url) return '';
+                    try {
+                        const urlObj = new URL(play.value.url);
+                        const path = urlObj.pathname.replace(/^\/audio\//, '');
+                        // 去掉文件名，只保留文件夹路径
+                        const lastSlash = path.lastIndexOf('/');
+                        return lastSlash > 0 ? decodeURIComponent(path.substring(0, lastSlash)) : decodeURIComponent(path);
+                    } catch {
+                        return '';
+                    }
+                });
+                const nav = computed(() => play.value.nav || {});
+                const isPlaying = computed(()=>{
+                    return play.value.state === 'playing';
+                });
+                const stateText = computed(() => {
+                    const s = play.value.state;
+                    if (s === 'playing') return '播放中';
+                    if (s === 'paused') return '已暂停';
+                    if (s === 'disconnected') return '已断连';
+                    if (s === 'interrupted') return '已中断';
+                    return '已停止';
+                });
+                const stateColor = computed(() => {
+                    const s = play.value.state;
+                    if (s === 'playing') return '#67c23a';
+                    if (s === 'paused') return '#e6a23c';
+                    if (s === 'disconnected' || s === 'interrupted') return '#f56c6c';
+                    return '#909399';
+                });
+                const progressPercent = computed(() => {
+                    const pos = parseInt(play.value.position_ms) || 0;
+                    const dur = parseInt(play.value.duration_ms) || 1;
+                    if (dur <= 0) return 0;
+                    return Math.min(Math.round((pos / dur) * 100), 100);
+                });
+                const progressColor = computed(() => {
+                    if (play.value.state === 'playing') return '#409eff';
+                    return '#c0c4cc';
+                });
+
+                function formatTime(ms) {
+                    if (!ms || ms <= 0) return '0:00';
+                    const totalSec = Math.floor(ms / 1000);
+                    const min = Math.floor(totalSec / 60);
+                    const sec = totalSec % 60;
+                    return `${min}:${sec.toString().padStart(2, '0')}`;
+                }
+
+                function getFileName(url) {
+                    if (!url) return '未知';
+                    const parts = url.split('/');
+                    return decodeURIComponent(parts[parts.length - 1] || '');
+                }
+
+                function getFolderName(url) {
+                    if (!url) return '';
+                    const parts = url.split('/');
+                    return decodeURIComponent(parts[parts.length - 2] || '');
+                }
+
+                function getProgress(item) {
+                    if (!item.duration_ms || item.duration_ms <= 0) return 0;
+                    return Math.min(Math.round((item.position_ms / item.duration_ms) * 100), 100);
+                }
+
+                function goToFilesPage() {
+                    window.location.href = '/files';
+                }
+
+                function goToFolder(path) {
+                    window.location.href = '/files?path=' + encodeURIComponent(path);
+                }
+
+                async function fastPollStatus() {
+                    try {
+                        const resp = await fetch('/api/status');
+                        const data = await resp.json();
+                        play.value = data.play || {};
+                        const now = new Date();
+                        updateTime.value = now.toLocaleTimeString();
+                    } catch (err) {
+                        console.error('快速状态获取失败:', err);
+                    }
+                }
+
+                async function slowPollData() {
+                    try {
+                        const histResp = await fetch('/api/history');
+                        const histData = await histResp.json();
+                        history.value = histData.recent || [];
+                        historyTotal.value = histData.total || 0;
+                    } catch (err) {
+                        console.error('历史记录获取失败:', err);
+                    }
+
+                    if (!deviceInfo.value?.mac) {
+                        try {
+                            
+                            const devResp = await fetch('/api/device-info');
+                            const devData = await devResp.json();
+                            deviceInfo.value = devData;
+                        } catch (err) {
+                            console.error('设备信息获取失败:', err);
+                        }
+                    }
+
+                    try {
+                        const taskResp = await fetch('/api/tasks/count');
+                        const taskData = await taskResp.json();
+                        taskCount.value = taskData.total || 0;
+                    } catch (err) {
+                        console.error('任务数获取失败:', err);
+                    }
+
+                    try {
+                        const filesResp = await fetch('/api/files?path=');
+                        const filesData = await filesResp.json();
+                        rootFiles.value = filesData.items || [];
+                    } catch (err) {
+                        console.error('根目录文件列表获取失败:', err);
+                    }
+                }
+
+                async function fetchFolders() {
+                    try {
+                        const resp = await fetch('/api/folders');
+                        const data = await resp.json();
+                        folders.value = data.folders || [];
+                    } catch (err) {
+                        console.error('文件夹列表获取失败:', err);
+                    }
+                }
+
+                async function setVolume(val) {
+                    try {
+                        await fetch('/api/volume', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({volume: val})
+                        });
+                    } catch (err) {
+                        console.error('设置音量失败:', err);
+                    }
+                }
+
+                function navigateTo(path) { window.location.href = path; }
+                function handleMenuSelect(index) { window.location.href = index; }
+
+                function quickPlay() {
+                    fetchFolders();
+                    quickDialogVisible.value = true;
+                }
+
+                async function confirmQuickPlay() {
+                    if (!selectedFolder.value) return;
+                    try {
+                        const resp = await fetch('/api/play', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({folder: selectedFolder.value})
+                        });
+                        const data = await resp.json();
+                        if (data.success) {
+                            ElMessage.success('✅ ' + data.msg);
+                            quickDialogVisible.value = false;
+                            selectedFolder.value = '';
+                        } else {
+                            ElMessage.error('❌ ' + (data.error || '播放失败'));
+                        }
+                    } catch (err) {
+                        ElMessage.error('❌ 播放失败: ' + err.message);
+                    }
+                }
+
+                async function forceStop() {
+                    try {
+                        const resp = await fetch('/api/stop', {method: 'POST'});
+                        const data = await resp.json();
+                        if (data.success) ElMessage.success('✅ ' + data.msg);
+                        else ElMessage.error('❌ ' + (data.error || '停止失败'));
+                    } catch (err) {
+                        ElMessage.error('❌ 停止失败: ' + err.message);
+                    }
+                }
+
+                async function resumePlay() {
+                    const url = play.value.url;
+                    if (!url) { ElMessage.warning('没有可恢复的播放'); return; }
+                    try {
+                        const resp = await fetch('/api/resume', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({url: url})
+                        });
+                        const data = await resp.json();
+                        if (data.success) ElMessage.success('✅ ' + data.msg);
+                        else ElMessage.error('❌ ' + (data.error || '恢复失败'));
+                    } catch (err) {
+                        ElMessage.error('❌ 恢复失败: ' + err.message);
+                    }
+                }
+
+                async function pausePlay() {
+                    try {
+                        const resp = await fetch('/api/pause', {method: 'POST'});
+                        const data = await resp.json();
+                        if (data.success) ElMessage.success('✅ ' + data.msg);
+                        else ElMessage.error('❌ ' + (data.error || '暂停失败'));
+                    } catch (err) {
+                        ElMessage.error('❌ 暂停失败: ' + err.message);
+                    }
+                }
+
+                async function prevTrack() {
+                    try {
+                        const resp = await fetch('/api/prev', {method: 'POST'});
+                        const data = await resp.json();
+                        if (data.success) ElMessage.success('✅ ' + data.msg);
+                        else ElMessage.error('❌ ' + (data.error || '上一首失败'));
+                    } catch (err) {
+                        ElMessage.error('❌ 上一首失败: ' + err.message);
+                    }
+                }
+
+                async function nextTrack() {
+                    try {
+                        const resp = await fetch('/api/next', {method: 'POST'});
+                        const data = await resp.json();
+                        if (data.success) ElMessage.success('✅ ' + data.msg);
+                        else ElMessage.error('❌ ' + (data.error || '下一首失败'));
+                    } catch (err) {
+                        ElMessage.error('❌ 下一首失败: ' + err.message);
+                    }
+                }
+
+                async function resumeFromUrl(url) {
+                    try {
+                        const resp = await fetch('/api/resume', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({url: url})
+                        });
+                        const data = await resp.json();
+                        if (data.success) ElMessage.success('✅ ' + data.msg);
+                        else ElMessage.error('❌ ' + (data.error || '恢复失败'));
+                    } catch (err) {
+                        ElMessage.error('❌ 恢复失败: ' + err.message);
+                    }
+                }
+
+                onMounted(() => {
+                    fastPollStatus();
+                    slowPollData();
+                    fastPollTimer = setInterval(fastPollStatus, 3050);
+                    slowPollTimer = setInterval(slowPollData, 24500);
+                    countdown.value = 3;
+                    countdownTimer = setInterval(() => {
+                        if (countdown.value > 0) {
+                            countdown.value--;
+                        } else {
+                            countdown.value = 3;
+                        }
+                    }, 990);
+                });
+
+                onUnmounted(() => {
+                    if (fastPollTimer) clearInterval(fastPollTimer);
+                    if (slowPollTimer) clearInterval(slowPollTimer);
+                    if (countdownTimer) clearInterval(countdownTimer);
+                });
+
+                return {
+                    play, history, historyTotal, deviceInfo, folders, rootFiles, updateTime, 
+                    navigateTo, handleMenuSelect, activeMenu,
+                    quickDialogVisible, selectedFolder, taskCount,
+                    countdown,
+                    deviceIp, fileName, folderName, nav,
+                    stateText, stateColor, isPlaying,
+                    progressPercent, progressColor,
+                    formatTime, getFileName, getFolderName, getProgress, folderPath,
+                    goToFilesPage, goToFolder,
+                    quickPlay, confirmQuickPlay,
+                    forceStop, resumePlay, pausePlay,
+                    prevTrack, nextTrack, resumeFromUrl,
+                    setVolume
+                };
+            }
+        });
+
+        app.use(ElementPlus);
+        app.use(EpIconPlugin);
+        app.mount('#app');
+    </script>
+</body>
+</html>

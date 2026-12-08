@@ -1,0 +1,9 @@
+{
+  "linkplay_ip": "192.168.1.102",
+  "linkplay_port": 80,
+  "volume": 100,
+  "local_ip": "192.168.1.8",
+  "local_port": 5001,
+  "use_https": false,
+  "audio_local_path": "/app/audio"
+}

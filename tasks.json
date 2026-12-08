@@ -1,0 +1,20 @@
+{
+  "tasks": [
+    {
+      "id": "1784815280796_8861",
+      "folder": "三十六计-王金鑫",
+      "cron": "21 7 * * ?",
+      "duration": 20,
+      "enabled": false,
+      "start_date": ""
+    },
+    {
+      "id": "1796191776378_1731",
+      "folder": "西游记",
+      "cron": "25 22 * * ?",
+      "duration": 20,
+      "enabled": false,
+      "start_date": ""
+    }
+  ]
+}

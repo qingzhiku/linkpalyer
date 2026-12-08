@@ -1,0 +1,32 @@
+<div style="padding: 18px 16px; font-size: 17px; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); letter-spacing: 1px;">
+                    <el-link href="/" style="display:block; padding: 15px 16px;">
+                        <el-text style="font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 1px;">
+                            📻 LinkPlay
+                        </el-text>
+                    </el-link>
+                </div>
+                <el-menu
+                    :default-active="activeMenu"
+                    background-color="#304156"
+                    text-color="#bfcbd9"
+                    active-text-color="#fff"
+                    style="border-right: none;"
+                    @select="handleMenuSelect"
+                >
+                    <el-menu-item index="/">
+                        <el-icon><home-filled /></el-icon>
+                        <span>首页</span>
+                    </el-menu-item>
+                    <el-menu-item index="/files">
+                        <el-icon><folder-opened /></el-icon>
+                        <span>文件管理</span>
+                    </el-menu-item>
+                    <el-menu-item index="/tasks">
+                        <el-icon><Timer /></el-icon>
+                        <span>定时任务</span>
+                    </el-menu-item>
+                    <el-menu-item index="/config">
+                        <el-icon><Setting /></el-icon>
+                        <span>配置</span>
+                    </el-menu-item>
+                </el-menu>
