@@ -161,6 +161,16 @@ def api_config():
             "audio_local_path": data.get("local_path", str(BASE_DIR / "audio"))
         }
         if save_config(new_config):
+            # 热更新控制器配置
+            try:
+                if player_state and player_state.controller:
+                    player_state.controller.update_config(
+                        ip=new_config["linkplay_ip"],
+                        port=new_config["linkplay_port"],
+                        volume=new_config["volume"]
+                    )
+            except Exception as e:
+                logger.warning(f"配置热更新失败: {e}")
             return jsonify({"success": True})
         return jsonify({"success": False, "error": "保存失败"}), 400
     return jsonify(load_config())

@@ -197,6 +197,29 @@ class LinkPlayController:
         except Exception as e:
             logger.error(f"手动请求失败: {e}")
             raise e
+
+    def update_config(self, ip=None, port=None, volume=None):
+        """热更新配置，不需要重启"""
+        updated = False
+        if ip is not None:
+            self.ip = ip
+            self.base_url = f"http://{self.ip}:{self.port}"
+            updated = True
+        if port is not None:
+            self.port = port
+            self.base_url = f"http://{self.ip}:{self.port}"
+            updated = True
+        if volume is not None:
+            self._volume = max(0, min(100, volume))
+            updated = True
+        if updated:
+            logger.info(f"[LinkPlayController] 配置热更新: IP={self.ip}, Port={self.port}, Volume={self._volume}")
+            # 重建会话以应用新的配置
+            self.session = requests.Session()
+            self.session.headers.update({"User-Agent": "LinkPlayManager-Monitor/1.0"})
+            self._manual_session = requests.Session()
+            self._manual_session.headers.update({"User-Agent": "LinkPlayManager-Manual/1.0"})
+        return updated
     
     def is_online(self):
         if not self.ip:
