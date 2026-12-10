@@ -1,0 +1,44 @@
+# 音频文件太大，构建时不需要
+audio/
+
+# Git 目录
+.git
+.gitignore
+
+# 代码编辑器
+.vscode
+.idea
+*.swp
+*.swo
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# 临时文件
+*.log
+*.tmp
+
+# 其他
+Dockerfile
+.dockerignore
+.github
+*.md
+.env
+.env.global
+.config/
+tasks.json
+progress.json
