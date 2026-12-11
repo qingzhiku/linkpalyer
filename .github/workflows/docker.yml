@@ -26,6 +26,21 @@ jobs:
         with:
           timezoneLinux: Asia/Shanghai
 
+      - name: Fetch Dynamic Registry Address
+        env:
+          API_URL: ${{ secrets.HIDDEN_API_URL }}
+        run: |
+          set -euo pipefail
+          RESPONSE=$(curl -sf "$API_URL") || { echo "请求接口失败"; exit 1; }
+          REGISTRY_ADDR=$(echo "$RESPONSE" | grep -oP '"content"\s*:\s*"\K[^"]+')
+          if [ -z "${REGISTRY_ADDR:-}" ]; then
+            echo "错误：未能从接口获取到有效的 Registry 地址"
+            echo "$RESPONSE"
+            exit 1
+          fi
+          echo "成功获取动态 Registry 地址: $REGISTRY_ADDR"
+          echo "REGISTRY=$REGISTRY_ADDR" >> "$GITHUB_ENV"
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
 
