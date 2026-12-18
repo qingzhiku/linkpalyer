@@ -15,11 +15,9 @@
         .el-menu-item.is-active { background-color: #516072 !important; }
         .breadcrumb-bar { padding: 14px 24px 0 24px; flex-shrink: 0; }
         .content-area { flex: 1; padding: 14px 24px 24px 24px; min-width:1240px; overflow-y: auto; }
-        
-        /* 顶部两列布局 */
+
         .top-layout { display: grid; grid-template-columns: 355px 1fr; gap: 14px; margin-bottom: 14px; }
-        
-        /* 设备信息卡片 */
+
         .device-card { border-radius: 8px; }
         .device-card .el-card__body { padding: 20px; }
         .device-header { display: flex; align-items: center; gap: 12px; }
@@ -30,8 +28,7 @@
         .device-detail-item:last-child { border-bottom: none; }
         .device-detail-label { color: #909399; }
         .device-detail-value { color: #303133; font-weight: 510; }
-        
-        /* 统计卡片 - 两行三列 */
+
         .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
         .stat-card { border-radius: 8px; }
         .stat-card .el-card__body { padding: 13px 15px; display: flex; align-items: center; gap: 10px; }
@@ -45,142 +42,46 @@
         .stat-info { flex: 1; min-width: 0; }
         .stat-value { font-size: 21px; font-weight: 650; line-height: 1.2; }
         .stat-label { font-size: 12px; color: #909399; margin-top: 2px; }
-        
-        /* 音量显示 */
+
         .volume-display { display: flex; align-items: center; gap: 6px; }
         .volume-number { font-size: 21px; font-weight: 640; }
         .volume-slider-wrap { flex: 1; min-width: 43px; }
-        
-        /* 当前播放卡片 */
-        .now-playing-card { 
-            border-radius: 8px; 
-            margin-bottom: 14px; 
-            min-width: 880px;
-        }
-        
-        .now-playing-card .el-card__body { 
-            padding: 0;
-            display: flex;
-            flex-direction: column;
-            min-height: 330px;
-        }
-        
-        /* 播放卡片头部 */
-        .now-playing-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 17px 22px;
-            border-bottom: 1px solid #ebeef5;
-        }
-        .now-playing-header-left {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            flex: 1;
-            min-width: 0;
-        }
-        .now-playing-header-right {
-            flex-shrink: 0;
-            margin-left: 14px;
-        }
+
+        .now-playing-card { border-radius: 8px; margin-bottom: 14px; min-width: 880px; }
+        .now-playing-card .el-card__body { padding: 0; display: flex; flex-direction: column; min-height: 330px; }
+        .now-playing-header { display: flex; align-items: center; justify-content: space-between; padding: 17px 22px; border-bottom: 1px solid #ebeef5; }
+        .now-playing-header-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; }
+        .now-playing-header-right { flex-shrink: 0; margin-left: 14px; }
         .now-playing-header-icon { font-size: 21px; }
         .now-playing-header-info { flex: 1; min-width: 0; }
-        .now-playing-header-title { 
-            font-size: 15px; 
-            font-weight: 545; 
-            color: #303133;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        
-        /* 播放卡片中心内容 */
-        .now-playing-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 22px 28px 28px;
-        }
-        
-        .player-center {
-            width: 73%;
-            max-width: 585px;
-            min-width: 505px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 18px;
-        }
-        
-        /* 文件夹 - 进度条上方 */
-        .folder-display {
-            width: 100%;
-            text-align: center;
-            color: #909399;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            margin-bottom: 2px;
-        }
-        
+        .now-playing-header-title { font-size: 15px; font-weight: 545; color: #303133; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .now-playing-content { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 22px 28px 28px; }
+        .player-center { width: 73%; max-width: 585px; min-width: 505px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+        .folder-display { width: 100%; text-align: center; color: #909399; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 2px; }
         .progress-section { width: 100%; }
-        
-        /* 时间 - 进度条下方 */
-        .time-display { 
-            display: flex; 
-            justify-content: space-between; 
-            width: 100%;
-            font-size: 14px; 
-            color: #606266; 
-            margin-top: 4px;
-        }
+        .time-display { display: flex; justify-content: space-between; width: 100%; font-size: 14px; color: #606266; margin-top: 4px; }
         .time-current { color: #409eff; font-weight: 565; }
         .time-total { color: #909399; }
-        
-        .control-buttons { 
-            display: flex; 
-            gap: 11px; 
-            flex-wrap: wrap; 
-            justify-content: center;
-            width: 100%;
-            margin-top: 6px;
-        }
-        .control-buttons .el-button { 
-            min-width: 83px; 
-            padding: 9px 17px;
-        }
-        
-        .empty-state { 
-            text-align: center; 
-            padding: 48px 0; 
-            color: #909399; 
-        }
-        .empty-state .el-icon { 
-            font-size: 46px; 
-            color: #dcdfe6; 
-            margin-bottom: 11px; 
-        }
-        
-        /* 底部双列 */
+        .control-buttons { display: flex; gap: 11px; flex-wrap: wrap; justify-content: center; width: 100%; margin-top: 6px; }
+        .control-buttons .el-button { min-width: 83px; padding: 9px 17px; }
+
+        .empty-state { text-align: center; padding: 48px 0; color: #909399; }
+        .empty-state .el-icon { font-size: 46px; color: #dcdfe6; margin-bottom: 11px; }
+
         .bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        
+
         .history-card { border-radius: 8px; max-height: 465px; overflow: hidden; }
         .history-card .el-card__body { padding: 15px; max-height: 385px; overflow-y: auto; }
         .history-item { padding: 9px 12px; border-radius: 6px; cursor: pointer; transition: background 0.2s; margin-bottom: 4px; }
         .history-item:hover { background: #f5f7fa; }
         .history-item:last-child { margin-bottom: 0; }
         .history-name { font-weight: 495; font-size: 14px; }
-        .history-meta { font-size: 13px; color: #909399; margin-top: 4px; display: flex; align-items: center; gap: 8px; }
+        .history-meta { font-size: 13px; color: #909399; margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .history-progress { width: 59px; height: 4px; background: #e4e7ed; border-radius: 2px; overflow: hidden; }
         .history-progress-fill { height: 100%; background: #409eff; border-radius: 2px; }
         .history-empty { text-align: center; padding: 94px 0; color: #909399; }
 
-        /* 文件列表卡片 */
         .files-card { border-radius: 8px; max-height: 466px; overflow: hidden; position: relative; }
         .files-card .el-card__body { padding: 15px; max-height: 388px; overflow: hidden; }
         .file-item { padding: 9px 12px; border-radius: 6px; display: flex; align-items: center; gap: 10px; }
@@ -188,38 +89,10 @@
         .file-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
         .file-type-icon { font-size: 16px; flex-shrink: 0; }
         .files-empty { text-align: center; padding: 99px 0; color: #909399; }
-        
-        /* 渐变遮罩 */
-        .files-gradient-mask {
-            position: absolute;
-            bottom: 62px;
-            left: 0;
-            right: 0;
-            height: 114px;
-            background: linear-gradient(to bottom, transparent, #ffffff);
-            pointer-events: none;
-            z-index: 1;
-        }
-        
-        /* 查看更多提示 */
-        .files-view-more {
-            position: absolute;
-            bottom: 64px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 2;
-            color: #409eff;
-            font-size: 13px;
-            cursor: pointer;
-            padding: 4px 13px;
-            border-radius: 12px;
-            background: rgba(255,255,255,0.88);
-            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-            transition: background 0.2s;
-        }
-        .files-view-more:hover {
-            background: #ecf5ff;
-        }
+
+        .files-gradient-mask { position: absolute; bottom: 62px; left: 0; right: 0; height: 114px; background: linear-gradient(to bottom, transparent, #ffffff); pointer-events: none; z-index: 1; }
+        .files-view-more { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 2; color: #409eff; font-size: 13px; cursor: pointer; padding: 4px 13px; border-radius: 12px; background: rgba(255,255,255,0.88); box-shadow: 0 1px 4px rgba(0,0,0,0.08); transition: background 0.2s; }
+        .files-view-more:hover { background: #ecf5ff; }
     </style>
 </head>
 <body>
@@ -235,9 +108,7 @@
                     </el-breadcrumb>
                 </div>
                 <div class="content-area">
-                    <!-- 顶部两列 -->
                     <div class="top-layout">
-                        <!-- 设备信息卡片 -->
                         <el-card shadow="never" class="device-card">
                             <div class="device-header">
                                 <div class="device-icon">🔊</div>
@@ -274,7 +145,6 @@
                             </div>
                         </el-card>
 
-                        <!-- 统计卡片 -->
                         <div class="stat-grid">
                             <el-card shadow="never" class="stat-card">
                                 <div class="stat-icon-box green">🔌</div>
@@ -328,46 +198,46 @@
                         </div>
                     </div>
 
-                    <!-- 当前播放卡片 -->
                     <el-card shadow="never" class="now-playing-card">
                         <div class="now-playing-header">
                             <div class="now-playing-header-left">
                                 <span class="now-playing-header-icon">📂</span>
                                 <div class="now-playing-header-info">
-                                    <div class="now-playing-header-title" v-if="play.url">{{ folderName }}</div>
+                                    <div class="now-playing-header-title" v-if="play.url">
+                                        {{ folderName || '（根目录）' }}
+                                        <el-tag v-if="currentSourceLabel" size="small" type="info" style="margin-left:6px;">
+                                            {{ currentSourceLabel }}
+                                        </el-tag>
+                                    </div>
                                     <div class="now-playing-header-title" v-else style="color:#909399;">暂无播放</div>
                                 </div>
                             </div>
                             <div class="now-playing-header-right">
                                 <div class="folder-display" v-if="folderPath">
-                                    <span style="cursor:pointer;" @click="goToFolder(folderPath)">〉</span>
+                                    <span style="cursor:pointer;" @click="goToFolder(folderPath, currentSource)">〉</span>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="now-playing-content">
                             <div v-if="play.url" class="player-center">
-                                <!-- 文件夹 - 进度条上方 -->
                                 <div class="folder-display" v-if="fileName">
                                     <span>🎵</span>
                                     <span>{{ fileName }}</span>
                                 </div>
-                                
-                                <!-- 进度条 -->
+
                                 <div class="progress-section" v-if="play.duration_ms > 0">
                                     <el-progress :percentage="progressPercent" :stroke-width="8" :color="progressColor" :show-text="false" />
                                 </div>
-                                
-                                <!-- 时间 - 进度条下方 -->
+
                                 <div class="time-display" v-if="play.duration_ms > 0">
                                     <span class="time-current">{{ formatTime(play.position_ms) }}</span>
                                     <span class="time-total">{{ formatTime(play.duration_ms) }}</span>
                                 </div>
-                                
-                                <!-- 控制按钮 -->
+
                                 <div class="control-buttons">
                                     <el-button :disabled="!nav.prev" @click="prevTrack">⏮ 上一首</el-button>
-                                    <el-button v-else type="success" @click="resumePlay">▶ 播放</el-button>
+                                    <el-button :disabled="isPlaying" type="success" @click="resumePlay">▶ 播放</el-button>
                                     <el-button :disabled="!nav.next" @click="nextTrack">⏭ 下一首</el-button>
                                     <el-button type="danger" :disabled="!isPlaying" @click="forceStop">⏹ 停止</el-button>
                                 </div>
@@ -380,7 +250,6 @@
                         </div>
                     </el-card>
 
-                    <!-- 底部双列 -->
                     <div class="bottom-grid">
                         <el-card shadow="never" class="history-card">
                             <template #header>
@@ -390,14 +259,17 @@
                                 </div>
                             </template>
                             <div v-if="history.length > 0">
-                                <div v-for="(item, idx) in history" :key="idx" class="history-item" @click="resumeFromUrl(item.url)">
+                                <div v-for="(item, idx) in history" :key="idx" class="history-item" @click="resumeFromUrl(item.url, item.folder_key)">
                                     <div class="history-name">{{ getFileName(item.url) }}</div>
                                     <div class="history-meta">
-                                        <span>📂 {{ getFolderName(item.url) }}</span>
+                                        <span>📂 {{ getFolderName(item.url) || '（根目录）' }}</span>
                                         <span>⏱️ {{ formatTime(item.position_ms) }}</span>
                                         <div class="history-progress" v-if="item.duration_ms > 0">
                                             <div class="history-progress-fill" :style="{width: getProgress(item) + '%'}"></div>
                                         </div>
+                                        <el-tag v-if="sourceFromFolderKey(item.folder_key)" size="small" type="info">
+                                            {{ sourceFromFolderKey(item.folder_key) }}
+                                        </el-tag>
                                         <span style="margin-left:auto;">{{ item.timestamp || '' }}</span>
                                     </div>
                                 </div>
@@ -411,7 +283,7 @@
                         <el-card shadow="never" class="files-card">
                             <template #header>
                                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="font-size:15px;font-weight:535;">📁 文件列表</span>
+                                    <span style="font-size:15px;font-weight:535;">📁 主目录文件</span>
                                     <div style="display:flex;align-items:center;gap:7px;">
                                         <el-tag size="default" type="info">{{ rootFiles.length }} 个</el-tag>
                                         <el-button size="small" type="primary" link @click="goToFilesPage">
@@ -437,9 +309,11 @@
             </el-main>
         </el-container>
 
-        <!-- 快速播放对话框 -->
-        <el-dialog v-model="quickDialogVisible" title="▶️ 快速播放" width="395px">
-            <el-select v-model="selectedFolder" filterable placeholder="选择文件夹" style="width:100%">
+        <el-dialog v-model="quickDialogVisible" title="▶️ 快速播放" width="420px">
+            <div style="margin-bottom:10px;color:#909399;font-size:13px;">
+                快速播放使用主目录文件夹；MinIO 源请在「文件管理」中切换源后播放。
+            </div>
+            <el-select v-model="selectedFolder" filterable placeholder="选择主目录文件夹" style="width:100%">
                 <el-option v-for="f in folders" :key="f" :label="f" :value="f" />
             </el-select>
             <template #footer>
@@ -459,7 +333,7 @@
 
         const app = createApp({
             setup() {
-                const play = ref({});
+                const play = ref({volume: 0,state: '',url: '',position_ms: 0,duration_ms: 0,nav: {},online: false});
                 const history = ref([]);
                 const historyTotal = ref(0);
                 const deviceInfo = ref({});
@@ -475,33 +349,64 @@
                 let slowPollTimer = null;
                 let countdownTimer = null;
 
-                const deviceIp = computed(() => play.value.ip || '--');
-                const fileName = computed(() => {
-                    if (!play.value.url) return '';
-                    const parts = play.value.url.split('/');
-                    return decodeURIComponent(parts[parts.length - 1] || '');
-                });
-                const folderName = computed(() => {
-                    if (!play.value.url) return '';
-                    const parts = play.value.url.split('/');
-                    return decodeURIComponent(parts[parts.length - 2] || '');
-                });
-                const folderPath = computed(() => {
-                    if (!play.value.url) return '';
-                    try {
-                        const urlObj = new URL(play.value.url);
-                        const path = urlObj.pathname.replace(/^\/audio\//, '');
-                        // 去掉文件名，只保留文件夹路径
-                        const lastSlash = path.lastIndexOf('/');
-                        return lastSlash > 0 ? decodeURIComponent(path.substring(0, lastSlash)) : decodeURIComponent(path);
-                    } catch {
-                        return '';
+                function parseMediaUrl(url) {
+                    if (!url) return { source: 'local', folder: '', filename: '', sourceLabel: '主目录' };
+                    let path = url.split('?')[0];
+                    if (path.startsWith('http://') || path.startsWith('https://')) {
+                        try {
+                            path = new URL(path).pathname;
+                        } catch { /* ignore */ }
                     }
+                    let source = 'local', objPath = '', sourceLabel = '主目录';
+
+                    if (path.startsWith('/media/local/')) {
+                        objPath = path.slice('/media/local/'.length);
+                        source = 'local';
+                        sourceLabel = '主目录';
+                    } else if (path.startsWith('/media/minio/')) {
+                        const rest = path.slice('/media/minio/'.length);
+                        const idx = rest.indexOf('/');
+                        if (idx >= 0) {
+                            const name = rest.slice(0, idx);
+                            objPath = rest.slice(idx + 1);
+                            source = 'minio:' + name;
+                            sourceLabel = 'MinIO · ' + name;
+                        } else {
+                            source = 'minio:' + rest;
+                            sourceLabel = 'MinIO · ' + rest;
+                        }
+                    } else if (path.startsWith('/audio/')) {
+                        objPath = path.slice('/audio/'.length);
+                    } else if (path.startsWith('/minio/')) {
+                        const rest = path.slice('/minio/'.length);
+                        const idx = rest.indexOf('/');
+                        if (idx >= 0) {
+                            const name = rest.slice(0, idx);
+                            objPath = rest.slice(idx + 1);
+                            source = 'minio:' + name;
+                            sourceLabel = 'MinIO · ' + name;
+                        }
+                    } else {
+                        objPath = path.replace(/^\/+/, '');
+                    }
+
+                    const parts = objPath.split('/').filter(Boolean);
+                    const filename = parts.length ? decodeURIComponent(parts[parts.length - 1]) : '';
+                    const folder = parts.length > 1 ? decodeURIComponent(parts.slice(0, -1).join('/')) : '';
+                    return { source, folder, filename, sourceLabel };
+                }
+
+                const fileName = computed(() => parseMediaUrl(play.value.url).filename);
+                const folderName = computed(() => parseMediaUrl(play.value.url).folder);
+                const currentSource = computed(() => parseMediaUrl(play.value.url).source);
+                const currentSourceLabel = computed(() => {
+                    if (!play.value.url) return '';
+                    return parseMediaUrl(play.value.url).sourceLabel;
                 });
+                const folderPath = computed(() => parseMediaUrl(play.value.url).folder);
                 const nav = computed(() => play.value.nav || {});
-                const isPlaying = computed(()=>{
-                    return play.value.state === 'playing';
-                });
+                const isPlaying = computed(() => play.value.state === 'playing');
+
                 const stateText = computed(() => {
                     const s = play.value.state;
                     if (s === 'playing') return '播放中';
@@ -523,10 +428,7 @@
                     if (dur <= 0) return 0;
                     return Math.min(Math.round((pos / dur) * 100), 100);
                 });
-                const progressColor = computed(() => {
-                    if (play.value.state === 'playing') return '#409eff';
-                    return '#c0c4cc';
-                });
+                const progressColor = computed(() => play.value.state === 'playing' ? '#409eff' : '#c0c4cc');
 
                 function formatTime(ms) {
                     if (!ms || ms <= 0) return '0:00';
@@ -537,15 +439,11 @@
                 }
 
                 function getFileName(url) {
-                    if (!url) return '未知';
-                    const parts = url.split('/');
-                    return decodeURIComponent(parts[parts.length - 1] || '');
+                    return parseMediaUrl(url).filename || '未知';
                 }
 
                 function getFolderName(url) {
-                    if (!url) return '';
-                    const parts = url.split('/');
-                    return decodeURIComponent(parts[parts.length - 2] || '');
+                    return parseMediaUrl(url).folder || '';
                 }
 
                 function getProgress(item) {
@@ -553,12 +451,27 @@
                     return Math.min(Math.round((item.position_ms / item.duration_ms) * 100), 100);
                 }
 
+                function sourceFromFolderKey(key) {
+                    if (!key) return '';
+                    if (key.startsWith('minio:')) {
+                        const rest = key.slice('minio:'.length);
+                        const idx = rest.indexOf(':');
+                        const name = idx >= 0 ? rest.slice(0, idx) : rest;
+                        return 'MinIO · ' + name;
+                    }
+                    if (key.startsWith('local:')) return '主目录';
+                    return '';
+                }
+
                 function goToFilesPage() {
                     window.location.href = '/files';
                 }
 
-                function goToFolder(path) {
-                    window.location.href = '/files?path=' + encodeURIComponent(path);
+                function goToFolder(path, source) {
+                    const qs = new URLSearchParams();
+                    if (source && source !== 'local') qs.set('source', source);
+                    if (path) qs.set('path', path);
+                    window.location.href = '/files' + (qs.toString() ? '?' + qs.toString() : '');
                 }
 
                 async function fastPollStatus() {
@@ -566,8 +479,7 @@
                         const resp = await fetch('/api/status');
                         const data = await resp.json();
                         play.value = data.play || {};
-                        const now = new Date();
-                        updateTime.value = now.toLocaleTimeString();
+                        updateTime.value = new Date().toLocaleTimeString();
                     } catch (err) {
                         console.error('快速状态获取失败:', err);
                     }
@@ -585,10 +497,8 @@
 
                     if (!deviceInfo.value?.mac) {
                         try {
-                            
                             const devResp = await fetch('/api/device-info');
-                            const devData = await devResp.json();
-                            deviceInfo.value = devData;
+                            deviceInfo.value = await devResp.json();
                         } catch (err) {
                             console.error('设备信息获取失败:', err);
                         }
@@ -603,7 +513,7 @@
                     }
 
                     try {
-                        const filesResp = await fetch('/api/files?path=');
+                        const filesResp = await fetch('/api/files?path=&source=local');
                         const filesData = await filesResp.json();
                         rootFiles.value = filesData.items || [];
                     } catch (err) {
@@ -647,7 +557,7 @@
                         const resp = await fetch('/api/play', {
                             method: 'POST',
                             headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({folder: selectedFolder.value})
+                            body: JSON.stringify({ folder: selectedFolder.value, source: 'local' })
                         });
                         const data = await resp.json();
                         if (data.success) {
@@ -680,24 +590,13 @@
                         const resp = await fetch('/api/resume', {
                             method: 'POST',
                             headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({url: url})
+                            body: JSON.stringify({ url, source: currentSource.value })
                         });
                         const data = await resp.json();
                         if (data.success) ElMessage.success('✅ ' + data.msg);
                         else ElMessage.error('❌ ' + (data.error || '恢复失败'));
                     } catch (err) {
                         ElMessage.error('❌ 恢复失败: ' + err.message);
-                    }
-                }
-
-                async function pausePlay() {
-                    try {
-                        const resp = await fetch('/api/pause', {method: 'POST'});
-                        const data = await resp.json();
-                        if (data.success) ElMessage.success('✅ ' + data.msg);
-                        else ElMessage.error('❌ ' + (data.error || '暂停失败'));
-                    } catch (err) {
-                        ElMessage.error('❌ 暂停失败: ' + err.message);
                     }
                 }
 
@@ -723,12 +622,14 @@
                     }
                 }
 
-                async function resumeFromUrl(url) {
+                async function resumeFromUrl(url, folderKey) {
+                    const parsed = parseMediaUrl(url);
+                    const source = parsed.source || (folderKey && folderKey.startsWith('minio:') ? 'minio:' + folderKey.slice(6).split(':')[0] : 'local');
                     try {
                         const resp = await fetch('/api/resume', {
                             method: 'POST',
                             headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({url: url})
+                            body: JSON.stringify({ url, source })
                         });
                         const data = await resp.json();
                         if (data.success) ElMessage.success('✅ ' + data.msg);
@@ -739,17 +640,13 @@
                 }
 
                 onMounted(() => {
-                    fastPollStatus();
-                    slowPollData();
+                    void fastPollStatus();
+                    void slowPollData();
                     fastPollTimer = setInterval(fastPollStatus, 3050);
                     slowPollTimer = setInterval(slowPollData, 24500);
                     countdown.value = 3;
                     countdownTimer = setInterval(() => {
-                        if (countdown.value > 0) {
-                            countdown.value--;
-                        } else {
-                            countdown.value = 3;
-                        }
+                        countdown.value = countdown.value > 0 ? countdown.value - 1 : 3;
                     }, 990);
                 });
 
@@ -760,17 +657,19 @@
                 });
 
                 return {
-                    play, history, historyTotal, deviceInfo, folders, rootFiles, updateTime, 
+                    play, history, historyTotal, deviceInfo, folders, rootFiles, updateTime,
                     navigateTo, handleMenuSelect, activeMenu,
                     quickDialogVisible, selectedFolder, taskCount,
                     countdown,
-                    deviceIp, fileName, folderName, nav,
+                    fileName, folderName, nav,
+                    currentSource, currentSourceLabel,
                     stateText, stateColor, isPlaying,
                     progressPercent, progressColor,
                     formatTime, getFileName, getFolderName, getProgress, folderPath,
+                    sourceFromFolderKey,
                     goToFilesPage, goToFolder,
                     quickPlay, confirmQuickPlay,
-                    forceStop, resumePlay, pausePlay,
+                    forceStop, resumePlay,
                     prevTrack, nextTrack, resumeFromUrl,
                     setVolume
                 };

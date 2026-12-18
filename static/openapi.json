@@ -1,0 +1,445 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "LinkPlay 听书管家 API",
+    "version": "1.0.0",
+    "description": "本地 + MinIO 音频源、播放控制、断点续播、文件管理、定时任务"
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:5000" }
+  ],
+  "tags": [
+    { "name": "system" },
+    { "name": "source" },
+    { "name": "playback" },
+    { "name": "files" },
+    { "name": "tasks" },
+    { "name": "config" }
+  ],
+  "paths": {
+    "/api/status": {
+      "get": {
+        "tags": ["system"],
+        "summary": "获取当前播放状态",
+        "responses": {
+          "200": {
+            "description": "状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "play": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "url": { "type": "string" },
+                        "position_ms": { "type": "integer" },
+                        "duration_ms": { "type": "integer" },
+                        "online": { "type": "boolean" },
+                        "volume": { "type": "integer" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/storages": {
+      "get": {
+        "tags": ["source"],
+        "summary": "获取可选存储源",
+        "responses": {
+          "200": {
+            "description": "源列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "storages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "source": { "type": "string" },
+                          "type": { "type": "string" },
+                          "name": { "type": "string" },
+                          "display": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files": {
+      "get": {
+        "tags": ["files"],
+        "summary": "列出指定源的目录",
+        "parameters": [
+          { "name": "source", "in": "query", "schema": { "type": "string", "default": "local" } },
+          { "name": "path", "in": "query", "schema": { "type": "string", "default": "" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "page_size", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": { "200": { "description": "目录项" } }
+      },
+      "post": {
+        "tags": ["files"],
+        "summary": "上传文件",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": { "type": "string", "format": "binary" },
+                  "path": { "type": "string" },
+                  "source": { "type": "string", "default": "local" }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "上传结果" } }
+      },
+      "delete": {
+        "tags": ["files"],
+        "summary": "删除文件",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "path": { "type": "string" },
+                  "name": { "type": "string" },
+                  "source": { "type": "string", "default": "local" }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "删除结果" } }
+      }
+    },
+    "/api/directory": {
+      "post": {
+        "tags": ["files"],
+        "summary": "新建目录",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "path": { "type": "string" },
+                  "name": { "type": "string" },
+                  "source": { "type": "string", "default": "local" }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "创建结果" } }
+      },
+      "delete": {
+        "tags": ["files"],
+        "summary": "删除目录",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "path": { "type": "string" },
+                  "name": { "type": "string" },
+                  "source": { "type": "string", "default": "local" }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "删除结果" } }
+      }
+    },
+    "/api/rename": {
+      "post": {
+        "tags": ["files"],
+        "summary": "重命名文件或目录",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "path": { "type": "string" },
+                  "old_name": { "type": "string" },
+                  "new_name": { "type": "string" },
+                  "source": { "type": "string", "default": "local" }
+                },
+                "required": ["old_name", "new_name"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "重命名结果" } }
+      }
+    },
+    "/api/play": {
+      "post": {
+        "tags": ["playback"],
+        "summary": "播放文件夹或单文件",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": { "type": "string", "default": "local" },
+                  "folder": { "type": "string" },
+                  "file": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "播放结果" } }
+      }
+    },
+    "/api/stop": {
+      "post": {
+        "tags": ["playback"],
+        "summary": "停止播放",
+        "responses": { "200": { "description": "停止结果" } }
+      }
+    },
+    "/api/resume": {
+      "post": {
+        "tags": ["playback"],
+        "summary": "断点恢复播放",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string" },
+                  "source": { "type": "string" },
+                  "folder": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "恢复结果" } }
+      }
+    },
+    "/api/next": {
+      "post": {
+        "tags": ["playback"],
+        "summary": "下一首",
+        "responses": { "200": { "description": "结果" } }
+      }
+    },
+    "/api/prev": {
+      "post": {
+        "tags": ["playback"],
+        "summary": "上一首",
+        "responses": { "200": { "description": "结果" } }
+      }
+    },
+    "/api/volume": {
+      "get": {
+        "tags": ["playback"],
+        "summary": "获取音量",
+        "responses": { "200": { "description": "音量" } }
+      },
+      "post": {
+        "tags": ["playback"],
+        "summary": "设置音量",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "volume": { "type": "integer", "minimum": 0, "maximum": 100 } },
+                "required": ["volume"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "结果" } }
+      }
+    },
+    "/api/history": {
+      "get": {
+        "tags": ["playback"],
+        "summary": "最近播放历史",
+        "responses": { "200": { "description": "历史记录" } }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "tags": ["tasks"],
+        "summary": "获取任务列表",
+        "responses": { "200": { "description": "任务列表" } }
+      },
+      "post": {
+        "tags": ["tasks"],
+        "summary": "创建任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "source": { "type": "string", "default": "local" },
+                  "folder": { "type": "string" },
+                  "cron": { "type": "string" },
+                  "duration": { "type": "integer", "default": 20 },
+                  "start_date": { "type": "string" }
+                },
+                "required": ["folder", "cron"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "创建结果" } }
+      }
+    },
+    "/api/tasks/update": {
+      "post": {
+        "tags": ["tasks"],
+        "summary": "更新任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "source": { "type": "string" },
+                  "folder": { "type": "string" },
+                  "cron": { "type": "string" },
+                  "duration": { "type": "integer" },
+                  "start_date": { "type": "string" }
+                },
+                "required": ["id"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "更新结果" } }
+      }
+    },
+    "/api/tasks/delete": {
+      "post": {
+        "tags": ["tasks"],
+        "summary": "删除任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": { "id": { "type": "string" } },
+                "required": ["id"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "删除结果" } }
+      }
+    },
+    "/api/tasks/toggle": {
+      "post": {
+        "tags": ["tasks"],
+        "summary": "启用/停用任务",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string" },
+                  "enabled": { "type": "boolean" }
+                },
+                "required": ["id", "enabled"]
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "结果" } }
+      }
+    },
+    "/api/tasks/current": {
+      "get": {
+        "tags": ["tasks"],
+        "summary": "当前执行任务",
+        "responses": { "200": { "description": "当前任务" } }
+      }
+    },
+    "/api/tasks/preview": {
+      "get": {
+        "tags": ["tasks"],
+        "summary": "任务预览与历史",
+        "responses": { "200": { "description": "预览" } }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "tags": ["config"],
+        "summary": "获取配置",
+        "responses": { "200": { "description": "配置" } }
+      },
+      "post": {
+        "tags": ["config"],
+        "summary": "保存配置",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "linkplay_ip": { "type": "string" },
+                  "linkplay_port": { "type": "integer" },
+                  "volume": { "type": "integer" },
+                  "local_ip": { "type": "string" },
+                  "local_port": { "type": "integer" },
+                  "use_https": { "type": "boolean" },
+                  "audio_local_path": { "type": "string" },
+                  "audio_storages": { "type": "array", "items": { "type": "object" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "保存结果" } }
+      }
+    }
+  }
+}

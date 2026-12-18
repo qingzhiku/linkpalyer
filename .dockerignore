@@ -40,5 +40,3 @@ Dockerfile
 .env
 .env.global
 .config/
-tasks.json
-progress.json

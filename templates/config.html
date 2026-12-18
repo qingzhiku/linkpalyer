@@ -15,302 +15,449 @@
         .el-menu-item.is-active { background-color: #516072 !important; }
         .breadcrumb-bar { padding: 14px 24px 0 24px; flex-shrink: 0; }
         .content-area { flex: 1; padding: 14px 24px 24px 24px; overflow-y: auto; }
-        
-        .page-title { font-size: 22px; font-weight: 600; color: #303133; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
-        
-        .config-card { border-radius: 8px; margin: auto; margin-bottom: 16px; max-width: 800px;  }
+        .config-card { border-radius: 8px; margin: auto; margin-bottom: 16px; max-width: 800px; }
         .config-card .el-card__body { padding: 24px; }
-        
-        .section-title { 
-            font-size: 16px; 
-            font-weight: 560; 
-            color: #303133; 
-            padding-bottom: 12px; 
-            border-bottom: 2px solid #409eff; 
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
+        .section-title { font-size: 16px; font-weight: 560; color: #303133; padding-bottom: 12px; border-bottom: 2px solid #409eff; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
         .form-row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
         .form-row .el-form-item { flex: 1; min-width: 180px; margin-bottom: 0; }
         .form-row .el-form-item.small { flex: 0 0 160px; }
-        
         .help-text { font-size: 13px; color: #909399; margin-top: -8px; margin-bottom: 12px; line-height: 1.5; }
-        
         .action-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
-        
         .save-bar { margin-top: 44px; display: flex; gap: 12px; align-items: center; }
         .save-bar button { margin: auto; }
+        .main-dir-box { margin-bottom: 20px; padding: 12px 16px; background: #f5f7fa; border-radius: 6px; border-left: 4px solid #409eff; }
+        .main-dir-title { font-size: 14px; font-weight: 500; color: #303133; margin-bottom: 10px; }
+        .main-dir-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .dir-list { display: flex; flex-direction: column; gap: 8px; }
+        .dir-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fafafa; border: 1px solid #ebeef5; border-radius: 6px; }
+        .dir-row .dir-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .browse-header { margin-bottom: 10px; color: #909399; font-size: 13px; word-break: break-all; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     </style>
 </head>
 <body>
-    <div id="app">
-        <el-container style="height:100vh">
-            <el-aside width="225px" style="background: #304156;">
-                {[% include 'nav.html' %]}
-            </el-aside>
-            <el-main>
-                <!-- 面包屑 -->
-                <div class="breadcrumb-bar">
-                    <el-breadcrumb separator="/">
-                        <el-breadcrumb-item><a href="/">首页</a></el-breadcrumb-item>
-                        <el-breadcrumb-item>配置</el-breadcrumb-item>
-                    </el-breadcrumb>
-                </div>
-
-                <!-- 内容区 -->
-                <div class="content-area">                    
-                    <!-- 区块1：网络音响 -->
-                    <el-card shadow="never" class="config-card">
-                        <div class="section-title">📡 网络音响 - LinkPlay</div>
-                        
-                        <div class="form-row">
-                            <el-form-item label="设备 IP">
-                                <el-input v-model="form.linkplay_ip" placeholder="192.168.1.106" />
-                            </el-form-item>
-                            <el-form-item label="端口" class="small">
-                                <el-input-number v-model="form.linkplay_port" :min="1" :max="65535" controls-position="right" />
-                            </el-form-item>
-                            <el-form-item label="音量" class="small">
-                                <el-input-number v-model="form.volume" :min="0" :max="100" controls-position="right" />
-                            </el-form-item>
-                        </div>
-                        <div class="help-text">设备 IP 和端口用于控制音响，音量范围 0-100</div>
-                        
-                        <div class="action-bar">
-                            <el-button type="primary" @click="testDevice" :loading="testing">🔌 测试连接</el-button>
-                            <el-button type="success" @click="playTestSound" :disabled="!form.linkplay_ip || playingTest || isPlaying" :loading="playingTest">▶️ 播放测试音</el-button>
-                            <el-button type="danger" @click="stopTestSound" v-if="isPlaying">⏹️ 停止</el-button>
-                            <span v-if="isPlaying" style="color:#67c23a;font-weight:500;font-size:13px;">🔊 播放中...</span>
-                        </div>
-                    </el-card>
-                    
-                    <!-- 区块2：Http 服务 -->
-                    <el-card shadow="never" class="config-card">
-                        <div class="section-title">🌐 Http 服务</div>
-                        
-                        <div class="form-row">
-                            <el-form-item label="本机 IP">
-                                <el-input v-model="form.local_ip" placeholder="192.168.1.100" />
-                            </el-form-item>
-                            <el-form-item label="端口" class="small">
-                                <el-input-number v-model="form.local_port" :min="1" :max="65535" controls-position="right" />
-                            </el-form-item>
-                        </div>
-                        <el-form-item label="启用 HTTPS" style="margin-bottom:8px;">
-                            <el-switch v-model="form.use_https" />
-                        </el-form-item>
-                        <div class="help-text">如果代理服务配置了 SSL 证书，请开启 HTTPS。供 LinkPlay 设备访问音频文件的 HTTP 服务地址（1Panel 网站服务）</div>
-                    </el-card>
-                    
-                    <!-- 区块3：音频 -->
-                    <el-card shadow="never" class="config-card">
-                        <div class="section-title">🎵 音频</div>
-                        
-                        <el-form-item label="本地音频目录">
-                            <el-input v-model="form.audio_local_path" placeholder="/app/audio" />
-                        </el-form-item>
-                        <div class="help-text">容器内存放音频文件的根目录路径，子文件夹即为分类（如 三国演义、牛津拼读3）</div>
-                    </el-card>
-                    
-                    <!-- 保存按钮 -->
-                    <div class="save-bar">
-                        <el-button type="primary" size="large" @click="saveConfig" :loading="saving">💾 保存配置</el-button>
+<div id="app">
+    <el-container style="height:100vh">
+        <el-aside width="225px" style="background: #304156;">
+            {[% include 'nav.html' %]}
+        </el-aside>
+        <el-main>
+            <div class="breadcrumb-bar">
+                <el-breadcrumb separator="/">
+                    <el-breadcrumb-item><a href="/">首页</a></el-breadcrumb-item>
+                    <el-breadcrumb-item>配置</el-breadcrumb-item>
+                </el-breadcrumb>
+            </div>
+            <div class="content-area">
+                <el-card shadow="never" class="config-card">
+                    <div class="section-title">📡 网络音响 - LinkPlay</div>
+                    <div class="form-row">
+                        <el-form-item label="设备 IP"><el-input v-model="form.linkplay_ip" placeholder="192.168.1.106" /></el-form-item>
+                        <el-form-item label="端口" class="small"><el-input-number v-model="form.linkplay_port" :min="1" :max="65535" controls-position="right" /></el-form-item>
+                        <el-form-item label="音量" class="small"><el-input-number v-model="form.volume" :min="0" :max="100" controls-position="right" /></el-form-item>
                     </div>
+                    <div class="help-text">设备 IP 和端口用于控制音响，音量范围 0-100</div>
+                    <div class="action-bar">
+                        <el-button type="primary" @click="testDevice" :loading="testing">🔌 测试连接</el-button>
+                        <el-button type="success" @click="playTestSound" :disabled="!form.linkplay_ip || playingTest || isPlaying" :loading="playingTest">▶️ 播放测试音</el-button>
+                        <el-button type="danger" @click="stopTestSound" v-if="isPlaying">⏹️ 停止</el-button>
+                        <span v-if="isPlaying" style="color:#67c23a;font-weight:500;font-size:13px;">🔊 播放中...</span>
+                    </div>
+                </el-card>
+
+                <el-card shadow="never" class="config-card">
+                    <div class="section-title">🌐 Http 服务</div>
+                    <div class="form-row">
+                        <el-form-item label="本机 IP"><el-input v-model="form.local_ip" placeholder="192.168.1.100" /></el-form-item>
+                        <el-form-item label="端口" class="small"><el-input-number v-model="form.local_port" :min="1" :max="65535" controls-position="right" /></el-form-item>
+                    </div>
+                    <el-form-item label="启用 HTTPS" style="margin-bottom:8px;"><el-switch v-model="form.use_https" /></el-form-item>
+                    <div class="help-text">供 LinkPlay 设备访问音频文件的 HTTP 服务地址</div>
+                </el-card>
+
+                <el-card shadow="never" class="config-card">
+                    <div class="section-title">🎵 音频目录</div>
+                    <div class="help-text" style="margin-bottom: 16px;">主目录是本地音频唯一入口；附加目录是远程存储源（当前支持 MinIO）</div>
+
+                    <div class="main-dir-box">
+                        <div class="main-dir-title">🏠 主音频目录（本地）</div>
+                        <div class="main-dir-row">
+                            <el-input v-model="form.audio_local_path" placeholder="/app/audio" style="width: 360px;" :disabled="!editingMainDir" />
+                            <template v-if="editingMainDir">
+                                <el-button type="primary" size="small" @click="saveMainDir">保存</el-button>
+                                <el-button size="small" @click="cancelEditMainDir">取消</el-button>
+                            </template>
+                            <template v-else>
+                                <el-button type="primary" size="small" @click="editMainDir">✏️ 编辑</el-button>
+                            </template>
+                            <el-button type="info" size="small" @click="browseLocalFolders">📂 浏览本地目录</el-button>
+                            <el-button size="small" @click="browseMainDir">📄 浏览文件</el-button>
+                        </div>
+                        <div class="help-text" style="margin-top: 8px; margin-bottom: 0;">本地音频唯一根目录</div>
+                    </div>
+
+                    <div class="action-bar" style="margin-bottom: 16px;">
+                        <el-button type="success" @click="openAddMinioDialog">🌐 添加 MinIO 目录</el-button>
+                        <span style="font-size:13px;color:#909399;">后续可扩展 FTP / WebDAV / DLNA</span>
+                    </div>
+
+                    <div v-if="configuredDirectories.length > 0" style="margin-top: 16px;">
+                        <div style="font-size: 14px; font-weight: 500; color: #303133; margin-bottom: 12px;">附加远程目录 ({{ configuredDirectories.length }})</div>
+                        <div class="dir-list">
+                            <div v-for="dir in configuredDirectories" :key="dir.id || dir.name" class="dir-row">
+                                <span class="dir-text">🌐 {{ dir.name }} · {{ dir.endpoint }}/{{ dir.bucket || 'audio' }}{{ dir.path ? '/' + dir.path : '' }}</span>
+                                <el-button size="small" @click="browseStorageFiles(dir)">📄 浏览文件</el-button>
+                                <el-button size="small" type="primary" @click="editDirectory(dir)">✏️ 编辑</el-button>
+                                <el-button size="small" type="danger" @click="removeDirectory(dir.id || dir.name)">🗑 删除</el-button>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-else style="margin-top: 16px; text-align: center; color: #909399;">暂无附加远程目录</div>
+                </el-card>
+
+                <el-dialog v-model="showLocalDialog" title="📂 浏览本地目录" width="520px">
+                    <div style="margin-bottom: 12px;"><el-input v-model="newLocalPath" placeholder="输入或选择主目录路径" /></div>
+                    <div v-if="foldersInfo.length > 0" style="max-height: 240px; overflow-y: auto; margin-bottom: 12px;">
+                        <el-checkbox-group v-model="selectedFolders" style="display: flex; flex-direction: column; gap: 4px;">
+                            <el-checkbox v-for="folder in foldersInfo" :key="folder.path" :label="folder.path">
+                                {{ folder.name }} ({{ folder.path }}) - {{ folder.file_count }} 文件
+                            </el-checkbox>
+                        </el-checkbox-group>
+                    </div>
+                    <div v-else style="color:#909399;font-size:13px;">主目录下暂无子目录</div>
+                    <template #footer>
+                        <el-button @click="showLocalDialog = false">取消</el-button>
+                        <el-button type="primary" @click="applyMainDirFromDialog">确定</el-button>
+                    </template>
+                </el-dialog>
+
+                <el-dialog v-model="showMinioDialog" :title="editingDirectory ? '🌐 编辑 MinIO 目录' : '🌐 添加 MinIO 目录'" width="500px">
+                    <div class="form-row"><el-form-item label="标识名称"><el-input v-model="tempMinio.name" placeholder="例如 qingzhiku（唯一）" /></el-form-item></div>
+                    <div class="form-row"><el-form-item label="端点"><el-input v-model="tempMinio.endpoint" placeholder="localhost:9000" /></el-form-item></div>
+                    <div class="form-row">
+                        <el-form-item label="访问密钥"><el-input v-model="tempMinio.access_key" placeholder="minioadmin" /></el-form-item>
+                        <el-form-item label="密钥"><el-input v-model="tempMinio.secret_key" placeholder="minioadmin" show-password /></el-form-item>
+                    </div>
+                    <div class="form-row">
+                        <el-form-item label="Bucket"><el-input v-model="tempMinio.bucket" placeholder="audio" /></el-form-item>
+                        <el-form-item label="启用 SSL"><el-switch v-model="tempMinio.use_ssl" /></el-form-item>
+                    </div>
+                    <el-form-item label="目录路径"><el-input v-model="tempMinio.path" placeholder="前缀（可选）" /></el-form-item>
+                    <div style="margin-top: 12px; padding: 8px; background: #f5f7fa; border-radius: 4px; text-align: center;">
+                        <el-button type="info" @click="testMinioConnection" :loading="testingMinio" size="small">🔍 测试 MinIO 连接</el-button>
+                    </div>
+                    <template #footer>
+                        <el-button @click="showMinioDialog = false; editingDirectory = null">取消</el-button>
+                        <el-button type="primary" @click="addMinioDirectory">{{ editingDirectory ? '保存' : '添加' }}</el-button>
+                    </template>
+                </el-dialog>
+
+                <el-dialog v-model="showBrowseDialog" :title="'📄 ' + (browseTarget?.title || '浏览文件')" width="760px">
+                    <div class="browse-header">
+                        <el-button v-if="browsePrefix" size="small" @click="browseGoUp">⬆ 上级</el-button>
+                        <span>{{ browseTarget?.pathText || '' }}</span>
+                        <span>共 {{ browseItems.length }} 项（{{ browseDirs.length }} 目录 / {{ browseFiles.length }} 文件）</span>
+                    </div>
+                    <el-table :data="browseItems" height="420" size="small" v-loading="browsingStorage" style="width: 100%">
+                        <el-table-column label="名称" min-width="260" show-overflow-tooltip>
+                            <template #default="{ row }">
+                                <span style="margin-right:6px;">{{ row.isDir ? '📁' : '📄' }}</span>
+                                <span v-if="row.isDir" style="cursor:pointer;color:#409eff;" @click="browseIntoDir(row)">{{ row.name }}</span>
+                                <span v-else>{{ row.name }}</span>
+                            </template>
+                        </el-table-column>
+                        <el-table-column prop="rel" label="相对路径" min-width="260" show-overflow-tooltip />
+                        <el-table-column label="大小" width="110" align="right">
+                            <template #default="{ row }">
+                                <span v-if="row.isDir">-</span>
+                                <span v-else>{{ formatSize(row.size) }}</span>
+                            </template>
+                        </el-table-column>
+                    </el-table>
+                    <template #footer><el-button @click="showBrowseDialog = false">关闭</el-button></template>
+                </el-dialog>
+
+                <div class="save-bar">
+                    <el-button type="primary" size="large" @click="saveConfig" :loading="saving">💾 保存配置</el-button>
                 </div>
-            </el-main>
-        </el-container>
-    </div>
+            </div>
+        </el-main>
+    </el-container>
+</div>
 
-    <script src="/static/vendor/vue.global.prod.js"></script>
-    <script src="/static/vendor/element-plus.min.js"></script>
-    <script src="/static/vendor/element-plus-icons.min.js"></script>
-    <script src="/static/vendor/register.js"></script>
-    <script>
-        const { createApp, ref, reactive, onMounted, onUnmounted } = Vue;
-        const { ElMessage } = ElementPlus;
+<script src="/static/vendor/vue.global.prod.js"></script>
+<script src="/static/vendor/element-plus.min.js"></script>
+<script src="/static/vendor/element-plus-icons.min.js"></script>
+<script src="/static/vendor/register.js"></script>
+<script>
+    const { createApp, ref, reactive, onMounted, onUnmounted } = Vue;
+    const { ElMessage } = ElementPlus;
+    const config = {[ config | tojson ]};
 
-        const app = createApp({
-            setup() {
-                const form = reactive({
-                    linkplay_ip: '{[ config.linkplay_ip ]}',
-                    linkplay_port: parseInt('{[ config.linkplay_port ]}') || 80,
-                    volume: parseInt('{[ config.volume ]}') || 70,
-                    local_ip: '{[ config.local_ip ]}',
-                    local_port: parseInt('{[ config.local_port ]}') || 8080,
-                    use_https: {[ 'true' if config.use_https else 'false' ]},
-                    audio_local_path: '{[ config.audio_local_path ]}'
-                });
+    const app = createApp({
+        setup() {
+            const form = reactive({
+                linkplay_ip: '{[ config.linkplay_ip ]}',
+                linkplay_port: parseInt('{[ config.linkplay_port ]}') || 80,
+                volume: parseInt('{[ config.volume ]}') || 70,
+                local_ip: '{[ config.local_ip ]}',
+                local_port: parseInt('{[ config.local_port ]}') || 8080,
+                use_https: {[ 'true' if config.use_https else 'false' ]},
+                audio_local_path: '{[ config.audio_local_path ]}' || '/app/audio',
+            });
 
-                const saving = ref(false);
-                const testing = ref(false);
-                const playingTest = ref(false);
-                const isPlaying = ref(false);
-                let autoStopTimer = null;
-                let statusPollTimer = null;
+            const saving = ref(false), testing = ref(false), playingTest = ref(false), isPlaying = ref(false);
+            const browsingLocal = ref(false), foldersInfo = ref([]), testingMinio = ref(false);
+            const showLocalDialog = ref(false), showMinioDialog = ref(false);
+            const newLocalPath = ref(''), selectedFolders = ref([]), editingDirectory = ref(null);
+            const editingMainDir = ref(false), originalMainDir = ref('');
+            const tempMinio = reactive({ name: '', endpoint: '', access_key: '', secret_key: '', bucket: 'audio', use_ssl: false, path: '' });
+            const configuredDirectories = ref([]);
+            const showBrowseDialog = ref(false), browsingStorage = ref(false);
+            const browseTarget = ref(null), browseFiles = ref([]), browseDirs = ref([]), browseItems = ref([]), browsePrefix = ref('');
 
-                // 菜单
-                const activeMenu = ref(window.location.pathname);
-                function handleMenuSelect(index) {
-                    window.location.href = index;
-                }
+            onMounted(() => {
+                try {
+                    configuredDirectories.value = (config.audio_storages || [])
+                        .filter(s => s.type === 'minio')
+                        .map((s, idx) => ({
+                            id: s.name || 'storage_' + idx,
+                            name: s.name || ('minio_' + idx),
+                            type: 'minio',
+                            endpoint: s.endpoint,
+                            access_key: s.access_key,
+                            secret_key: s.secret_key,
+                            bucket: s.bucket || 'audio',
+                            use_ssl: s.use_ssl || false,
+                            public_url: s.public_url || null,
+                            path: s.path || ''
+                        }));
+                } catch (e) { configuredDirectories.value = []; }
+            });
 
-                // 保存配置
-                async function saveConfig() {
-                    saving.value = true;
-                    try {
-                        const resp = await fetch('/api/config', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify(form)
-                        });
-                        const result = await resp.json();
-                        if (result.success) {
-                            ElMessage.success('✅ 配置已保存成功');
-                        } else {
-                            ElMessage.error('❌ ' + (result.error || '保存失败'));
-                        }
-                    } catch (err) {
-                        ElMessage.error('❌ 网络错误: ' + err.message);
-                    } finally {
-                        saving.value = false;
-                    }
-                }
-
-                // 测试连接
-                async function testDevice() {
-                    testing.value = true;
-                    ElMessage.info('🔄 正在测试设备连接...');
-                    try {
-                        const resp = await fetch('/api/test', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({
-                                ip: form.linkplay_ip,
-                                port: form.linkplay_port
-                            })
-                        });
-                        const result = await resp.json();
-                        if (result.success) {
-                            ElMessage.success('✅ ' + (result.msg || '设备连接正常'));
-                        } else {
-                            ElMessage.error('❌ ' + (result.msg || '设备连接失败，请检查 IP 和端口'));
-                        }
-                    } catch (err) {
-                        ElMessage.error('❌ 请求失败: ' + err.message);
-                    } finally {
-                        testing.value = false;
-                    }
-                }
-
-                // 轮询播放状态
-                function startStatusPoll() {
-                    statusPollTimer = setInterval(async () => {
-                        try {
-                            const resp = await fetch('/api/status');
-                            const data = await resp.json();
-                            const state = data.play?.state;
-                            if (state === 'playing') {
-                                isPlaying.value = true;
-                                playingTest.value = false;
-                            } else if (state === 'stopped' || state === 'paused' || !state) {
-                                if (isPlaying.value) {
-                                    isPlaying.value = false;
-                                    playingTest.value = false;
-                                    ElMessage.success('✅ 测试音播放完成');
-                                }
-                                clearInterval(statusPollTimer);
-                                statusPollTimer = null;
-                            }
-                        } catch (err) {
-                            console.error('状态轮询失败:', err);
-                        }
-                    }, 2000);
-                }
-
-                // 播放测试音
-                async function playTestSound() {
-                    playingTest.value = true;
-                    ElMessage.info('🔄 正在准备播放测试音...');
-                    try {
-                        const resp = await fetch('/api/play-test', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({
-                                ip: form.linkplay_ip,
-                                port: form.linkplay_port
-                            })
-                        });
-                        const result = await resp.json();
-                        if (result.success) {
-                            ElMessage.success('✅ 测试音已推送');
-                            // 开始轮询播放状态
-                            startStatusPoll();
-                            // 设置超时保护
-                            autoStopTimer = setTimeout(() => {
-                                if (isPlaying.value) {
-                                    isPlaying.value = false;
-                                    playingTest.value = false;
-                                    if (statusPollTimer) {
-                                        clearInterval(statusPollTimer);
-                                        statusPollTimer = null;
-                                    }
-                                    ElMessage.warning('⏰ 测试音播放超时');
-                                }
-                            }, 25000);
-                        } else {
-                            playingTest.value = false;
-                            ElMessage.error('❌ ' + (result.error || '播放失败'));
-                        }
-                    } catch (err) {
-                        playingTest.value = false;
-                        ElMessage.error('❌ 请求失败: ' + err.message);
-                    }
-                }
-
-                // 停止测试音
-                async function stopTestSound() {
-                    if (autoStopTimer) {
-                        clearTimeout(autoStopTimer);
-                        autoStopTimer = null;
-                    }
-                    if (statusPollTimer) {
-                        clearInterval(statusPollTimer);
-                        statusPollTimer = null;
-                    }
-                    try {
-                        const resp = await fetch('/api/stop', {method: 'POST'});
-                        const result = await resp.json();
-                        if (result.success) {
-                            isPlaying.value = false;
-                            playingTest.value = false;
-                            ElMessage.success('✅ 测试音已手动停止');
-                        } else {
-                            ElMessage.error('❌ 停止失败: ' + (result.error || '未知错误'));
-                        }
-                    } catch (err) {
-                        ElMessage.error('❌ 请求失败: ' + err.message);
-                    }
-                }
-
-                onUnmounted(() => {
-                    if (autoStopTimer) clearTimeout(autoStopTimer);
-                    if (statusPollTimer) clearInterval(statusPollTimer);
-                });
-
-                return {
-                    form, saving, testing, playingTest, isPlaying,
-                    activeMenu, handleMenuSelect,
-                    saveConfig, testDevice, playTestSound, stopTestSound
-                };
+            function editMainDir() { originalMainDir.value = form.audio_local_path; editingMainDir.value = true; }
+            function saveMainDir() {
+                const p = (form.audio_local_path || '').trim();
+                if (!p) return ElMessage.warning('主音频目录不能为空');
+                form.audio_local_path = p; editingMainDir.value = false;
+                ElMessage.success('✅ 主目录已更新（保存配置后生效）');
             }
-        });
+            function cancelEditMainDir() { form.audio_local_path = originalMainDir.value; editingMainDir.value = false; }
+            function formatSize(b) {
+                if (!b || b === 0) return '-';
+                const u = ['B','KB','MB','GB']; const i = Math.floor(Math.log(b)/Math.log(1024));
+                return (b/Math.pow(1024,i)).toFixed(1)+' '+u[i];
+            }
 
-        app.use(ElementPlus);
-        app.use(EpIconPlugin);
-        app.mount('#app');
-    </script>
+            async function loadBrowse(target, prefix = '') {
+                browsingStorage.value = true; browseFiles.value = []; browseDirs.value = []; browseItems.value = []; browsePrefix.value = prefix;
+                const dir = target.dir || {}, isLocal = target.type === 'local', basePath = target.basePath || '';
+                const pathText = isLocal ? (prefix ? `${basePath}/${prefix}` : basePath)
+                    : `${dir.endpoint}/${dir.bucket || 'audio'}${prefix ? '/' + prefix : ''}`;
+                browseTarget.value = { ...target, title: isLocal ? '浏览主目录文件' : '浏览 MinIO 目录', pathText, basePath, dir };
+                showBrowseDialog.value = true;
+                try {
+                    const body = isLocal
+                        ? { type: 'local', path: prefix ? `${basePath}/${prefix}` : basePath, audio_only: false }
+                        : { type: 'minio', path: prefix || '', endpoint: dir.endpoint, access_key: dir.access_key, secret_key: dir.secret_key, bucket: dir.bucket, use_ssl: dir.use_ssl, audio_only: false };
+                    const resp = await fetch('/api/browse-storage', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+                    const data = await resp.json();
+                    if (!data.success) return ElMessage.error(data.error || '浏览失败');
+                    browseDirs.value = (data.dirs || []).map(d => ({ ...d, isDir: true }));
+                    browseFiles.value = (data.files || []).map(f => ({ ...f, isDir: false }));
+                    browseItems.value = [...browseDirs.value, ...browseFiles.value];
+                } catch (err) { ElMessage.error('浏览失败: ' + err.message); }
+                finally { browsingStorage.value = false; }
+            }
+
+            function browseStorageFiles(dir) { return loadBrowse({ type: 'minio', dir }, dir.path || ''); }
+            function browseMainDir() {
+                const p = (form.audio_local_path || '').trim();
+                if (!p) return ElMessage.warning('主音频目录为空');
+                return loadBrowse({ type: 'local', basePath: p }, '');
+            }
+            function browseIntoDir(row) {
+                const t = browseTarget.value; if (!t) return;
+                if (t.type === 'local') return loadBrowse(t, browsePrefix.value ? `${browsePrefix.value}/${row.name}` : row.name);
+                loadBrowse(t, row.full_path.replace(/\/$/, ''));
+            }
+            function browseGoUp() {
+                const t = browseTarget.value; if (!t || !browsePrefix.value) return;
+                const parts = browsePrefix.value.split('/').filter(Boolean); parts.pop();
+                loadBrowse(t, parts.join('/'));
+            }
+
+            async function browseLocalFolders() {
+                browsingLocal.value = true;
+                try {
+                    const resp = await fetch('/api/browse-audio-folders');
+                    const data = await resp.json();
+                    if (data.success) { foldersInfo.value = data.folders || []; newLocalPath.value = form.audio_local_path || ''; selectedFolders.value = []; showLocalDialog.value = true; }
+                    else ElMessage.error(data.error || '浏览失败');
+                } catch (err) { ElMessage.error(err.message); }
+                finally { browsingLocal.value = false; }
+            }
+            function applyMainDirFromDialog() {
+                const chosen = selectedFolders.value[0] || (newLocalPath.value || '').trim();
+                if (!chosen) return ElMessage.warning('请选择或输入主目录');
+                form.audio_local_path = chosen; showLocalDialog.value = false;
+                ElMessage.success('✅ 主目录已选择（保存配置后生效）');
+            }
+
+            function openAddMinioDialog() {
+                editingDirectory.value = null;
+                Object.assign(tempMinio, { name: '', endpoint: '', access_key: '', secret_key: '', bucket: 'audio', use_ssl: false, path: '' });
+                showMinioDialog.value = true;
+            }
+            function removeDirectory(id) { configuredDirectories.value = configuredDirectories.value.filter(d => (d.id || d.name) !== id); }
+            function editDirectory(dir) {
+                editingDirectory.value = dir;
+                Object.assign(tempMinio, {
+                    name: dir.name || '', endpoint: dir.endpoint || '', access_key: dir.access_key || '',
+                    secret_key: dir.secret_key || '', bucket: dir.bucket || 'audio', use_ssl: dir.use_ssl || false, path: dir.path || ''
+                });
+                showMinioDialog.value = true;
+            }
+            function updateDirectory() {
+                if (!editingDirectory.value) return;
+                const idx = configuredDirectories.value.findIndex(d => (d.id || d.name) === (editingDirectory.value.id || editingDirectory.value.name));
+                if (idx !== -1 && tempMinio.endpoint.trim()) {
+                    configuredDirectories.value[idx] = {
+                        id: tempMinio.name.trim() || editingDirectory.value.id,
+                        name: tempMinio.name.trim() || editingDirectory.value.name,
+                        type: 'minio', endpoint: tempMinio.endpoint.trim(), access_key: tempMinio.access_key,
+                        secret_key: tempMinio.secret_key, bucket: tempMinio.bucket, use_ssl: tempMinio.use_ssl, path: tempMinio.path.trim()
+                    };
+                }
+                editingDirectory.value = null; showMinioDialog.value = false;
+            }
+            function addMinioDirectory() {
+                if (!tempMinio.name.trim()) return ElMessage.warning('请输入唯一标识名称');
+                if (!tempMinio.endpoint.trim()) return ElMessage.warning('请输入 MinIO 端点');
+                if (!tempMinio.access_key.trim()) return ElMessage.warning('请输入访问密钥');
+                if (!tempMinio.secret_key.trim()) return ElMessage.warning('请输入密钥');
+                if (editingDirectory.value) return updateDirectory();
+                configuredDirectories.value.push({
+                    id: 'minio_' + Date.now(), name: tempMinio.name.trim(), type: 'minio',
+                    endpoint: tempMinio.endpoint.trim(), access_key: tempMinio.access_key,
+                    secret_key: tempMinio.secret_key, bucket: tempMinio.bucket, use_ssl: tempMinio.use_ssl, path: tempMinio.path.trim()
+                });
+                showMinioDialog.value = false;
+            }
+
+            async function testMinioConnection() {
+                testingMinio.value = true;
+                try {
+                    const resp = await fetch('/api/test-minio', {
+                        method: 'POST', headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({ endpoint: tempMinio.endpoint, access_key: tempMinio.access_key, secret_key: tempMinio.secret_key, bucket: tempMinio.bucket, use_ssl: tempMinio.use_ssl })
+                    });
+                    const r = await resp.json();
+                    r.success ? ElMessage.success('✅ ' + (r.msg || '成功')) : ElMessage.error('❌ ' + (r.error || '失败'));
+                    return r.success;
+                } catch (err) { ElMessage.error(err.message); return false; }
+                finally { testingMinio.value = false; }
+            }
+
+            let autoStopTimer = null, statusPollTimer = null;
+            const activeMenu = ref(window.location.pathname);
+            function handleMenuSelect(i) { window.location.href = i; }
+
+            async function saveConfig() {
+                if (!form.audio_local_path || !form.audio_local_path.trim()) return ElMessage.warning('主音频目录不能为空');
+                saving.value = true;
+                try {
+                    const payload = {
+                        linkplay_ip: form.linkplay_ip, linkplay_port: parseInt(form.linkplay_port) || 80,
+                        volume: parseInt(form.volume) || 70, local_ip: form.local_ip,
+                        local_port: parseInt(form.local_port) || 8080,
+                        use_https: form.use_https === true || form.use_https === 'true',
+                        audio_local_path: form.audio_local_path.trim(),
+                        audio_storages: configuredDirectories.value.map(d => ({
+                            name: d.name || d.id, type: 'minio', endpoint: d.endpoint,
+                            access_key: d.access_key, secret_key: d.secret_key, bucket: d.bucket,
+                            use_ssl: d.use_ssl, path: d.path || '', public_url: d.public_url
+                        }))
+                    };
+                    const resp = await fetch('/api/config', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+                    const result = await resp.json();
+                    result.success ? ElMessage.success('✅ 配置已保存成功') : ElMessage.error('❌ ' + (result.error || '保存失败'));
+                } catch (err) { ElMessage.error(err.message); }
+                finally { saving.value = false; }
+            }
+
+            async function testDevice() {
+                testing.value = true;
+                try {
+                    const resp = await fetch('/api/test', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ linkplay_ip: form.linkplay_ip, linkplay_port: form.linkplay_port }) });
+                    const r = await resp.json();
+                    r.success ? ElMessage.success('✅ ' + (r.msg || '正常')) : ElMessage.error('❌ ' + (r.msg || '失败'));
+                } catch (err) { ElMessage.error(err.message); }
+                finally { testing.value = false; }
+            }
+
+            function startStatusPoll() {
+                statusPollTimer = setInterval(async () => {
+                    try {
+                        const resp = await fetch('/api/status');
+                        const data = await resp.json();
+                        const st = data.play?.state;
+                        if (st === 'playing') { isPlaying.value = true; playingTest.value = false; }
+                        else if (st === 'stopped' || st === 'paused' || !st) {
+                            if (isPlaying.value) { isPlaying.value = false; playingTest.value = false; ElMessage.success('✅ 播放完成'); }
+                            clearInterval(statusPollTimer); statusPollTimer = null;
+                        }
+                    } catch (e) {}
+                }, 2000);
+            }
+
+            async function playTestSound() {
+                playingTest.value = true;
+                try {
+                    const resp = await fetch('/api/play-test', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+                    const r = await resp.json();
+                    if (r.success) {
+                        ElMessage.success('✅ 测试音已推送'); startStatusPoll();
+                        autoStopTimer = setTimeout(() => {
+                            if (isPlaying.value) {
+                                isPlaying.value = false; playingTest.value = false;
+                                if (statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; }
+                                ElMessage.warning('⏰ 播放超时');
+                            }
+                        }, 25000);
+                    } else { playingTest.value = false; ElMessage.error('❌ ' + (r.error || '失败')); }
+                } catch (err) { playingTest.value = false; ElMessage.error(err.message); }
+            }
+
+            async function stopTestSound() {
+                if (autoStopTimer) { clearTimeout(autoStopTimer); autoStopTimer = null; }
+                if (statusPollTimer) { clearInterval(statusPollTimer); statusPollTimer = null; }
+                try {
+                    const resp = await fetch('/api/stop', { method: 'POST' });
+                    const r = await resp.json();
+                    if (r.success) { isPlaying.value = false; playingTest.value = false; ElMessage.success('✅ 已停止'); }
+                    else ElMessage.error('❌ ' + (r.error || '失败'));
+                } catch (err) { ElMessage.error(err.message); }
+            }
+
+            onUnmounted(() => {
+                if (autoStopTimer) clearTimeout(autoStopTimer);
+                if (statusPollTimer) clearInterval(statusPollTimer);
+            });
+
+            return {
+                form, saving, testing, playingTest, isPlaying, browsingLocal, foldersInfo, testingMinio,
+                showLocalDialog, showMinioDialog, newLocalPath, selectedFolders, tempMinio, editingDirectory,
+                configuredDirectories, editingMainDir, editMainDir, saveMainDir, cancelEditMainDir,
+                showBrowseDialog, browsingStorage, browseTarget, browseFiles, browseDirs, browseItems, browsePrefix,
+                browseStorageFiles, browseMainDir, browseIntoDir, browseGoUp, browseLocalFolders, applyMainDirFromDialog, formatSize,
+                activeMenu, handleMenuSelect, saveConfig, testDevice, playTestSound, stopTestSound, testMinioConnection,
+                openAddMinioDialog, removeDirectory, addMinioDirectory, editDirectory
+            };
+        }
+    });
+    app.use(ElementPlus);
+    app.use(EpIconPlugin);
+    app.mount('#app');
+</script>
 </body>
 </html>

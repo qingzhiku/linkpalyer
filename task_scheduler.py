@@ -5,6 +5,7 @@ import re
 import logging
 from datetime import datetime, timedelta
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from urllib.parse import unquote
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s', force=True)
 logger = logging.getLogger(__name__)
@@ -15,18 +16,13 @@ logger = logging.getLogger(__name__)
 # ============================================================
 
 def _parse_field(field, low, high):
-    """解析 cron 单个字段，支持 * 数字 范围 步进 逗号列表"""
     values = set()
-    
     for part in field.split(","):
         part = part.strip()
-        
         if not part:
             continue
-        
         if part == "*":
             values.update(range(low, high + 1))
-        
         elif "/" in part:
             try:
                 base, step = part.split("/")
@@ -42,14 +38,12 @@ def _parse_field(field, low, high):
                     values.update(range(int(base), high + 1, step))
             except (ValueError, IndexError):
                 continue
-        
         elif "-" in part:
             try:
                 start, end = map(int, part.split("-"))
                 values.update(range(max(start, low), min(end, high) + 1))
             except ValueError:
                 continue
-        
         else:
             try:
                 val = int(part)
@@ -57,20 +51,17 @@ def _parse_field(field, low, high):
                     values.add(val)
             except ValueError:
                 continue
-    
     return sorted(values)
 
 
 def parse_cron(cron_expr):
-    """解析标准 5 位 cron 表达式"""
     if not cron_expr or not isinstance(cron_expr, str):
         raise ValueError("cron 表达式不能为空")
-    
     cron_expr = cron_expr.replace("?", "*")
     fields = cron_expr.strip().split()
     if len(fields) != 5:
         raise ValueError(f"cron 表达式需要5段, 当前 {len(fields)} 段: {cron_expr}")
-    
+
     ranges = [(0, 59), (0, 23), (1, 31), (1, 12), (0, 6)]
     results = []
     for i, field in enumerate(fields):
@@ -79,24 +70,21 @@ def parse_cron(cron_expr):
         if not parsed:
             raise ValueError(f"cron 第 {i+1} 段解析结果为空: {field}")
         results.append(parsed)
-    
     return tuple(results)
 
 
 def get_next_cron_time(cron_expr, now=None):
-    """计算 cron 表达式的下一次执行时间"""
     if now is None:
         now = datetime.now()
-    
     try:
         minutes, hours, days, months, weekdays = parse_cron(cron_expr)
     except Exception as e:
         logger.error(f"cron 解析失败: {cron_expr} - {e}")
         return None
-    
+
     current = now.replace(second=0, microsecond=0)
     max_steps = 366 * 24 * 60
-    
+
     for _ in range(max_steps):
         current += timedelta(minutes=1)
         if current.month not in months:
@@ -111,7 +99,7 @@ def get_next_cron_time(cron_expr, now=None):
         if current.minute not in minutes:
             continue
         return current
-    
+
     logger.warning(f"cron 在一年内未找到匹配时间: {cron_expr}")
     return None
 
@@ -150,6 +138,7 @@ class TaskScheduler:
         self._task_map = {}
         self._current = {
             "task_id": None,
+            "source": "local",
             "folder": None,
             "conflict_mode": "discard",
             "stop_requested": False
@@ -165,7 +154,6 @@ class TaskScheduler:
         logger.info("[TaskScheduler] 初始化完成")
 
     def start(self):
-        """启动调度器"""
         self._load_tasks()
         self._running = True
         self._thread = threading.Thread(target=self._loop, daemon=True, name="TaskScheduler")
@@ -173,7 +161,6 @@ class TaskScheduler:
         logger.info("[TaskScheduler] 已启动")
 
     def shutdown(self):
-        """停止调度器"""
         self._running = False
         if self._thread:
             self._thread.join(timeout=5)
@@ -181,11 +168,9 @@ class TaskScheduler:
         logger.info("[TaskScheduler] 已停止")
 
     def refresh(self):
-        """任务列表变更时刷新（异步，保障最后一次执行）"""
         threading.Thread(target=self._do_refresh, daemon=True).start()
 
     def _do_refresh(self):
-        """后台执行刷新"""
         try:
             self._load_tasks()
         finally:
@@ -198,7 +183,6 @@ class TaskScheduler:
                     self._refresh_pending = False
 
     def stop_current(self):
-        """手动停止当前任务"""
         with self._state_lock:
             if self._current["task_id"]:
                 logger.info(f"[TaskScheduler] 手动停止任务 {self._current['task_id']}")
@@ -208,18 +192,17 @@ class TaskScheduler:
         return False
 
     def get_current(self):
-        """获取当前执行的任务"""
         with self._state_lock:
             if self._current["task_id"]:
                 return {
                     "id": self._current["task_id"],
+                    "source": self._current.get("source", "local"),
                     "folder": self._current["folder"],
                     "conflict_mode": self._current["conflict_mode"]
                 }
             return None
 
     def get_preview(self):
-        """获取执行历史和即将执行的任务"""
         with self._state_lock:
             top = heapq.nsmallest(3, self._heap) if self._heap else []
             upcoming = []
@@ -227,6 +210,7 @@ class TaskScheduler:
                 if task["id"] in self._task_map:
                     upcoming.append({
                         "id": task["id"],
+                        "source": task.get("source", "local"),
                         "folder": task["folder"],
                         "next_trigger": t.strftime("%Y-%m-%d %H:%M")
                     })
@@ -237,7 +221,6 @@ class TaskScheduler:
             }
 
     def _load_tasks(self):
-        """从任务记录器加载任务"""
         try:
             tasks = self.task_recorder.get("tasks") or []
         except Exception as e:
@@ -256,34 +239,32 @@ class TaskScheduler:
                     tid = t.get("id")
                     if not tid:
                         continue
-                    enabled = t.get("enabled", True)
-                    cron = t.get("cron", "")
-                    if not enabled:
-                        logger.debug(f"  [跳过] 任务 {tid} 已禁用")
+                    if not t.get("enabled", True):
                         continue
+                    cron = t.get("cron", "")
                     if not cron:
-                        logger.debug(f"  [跳过] 任务 {tid} 无 cron 表达式")
                         continue
 
                     if tid == executing_id and tid in self._task_map:
                         old = self._task_map[tid]
-                        for k in ("folder", "cron", "duration", "conflict_mode"):
+                        for k in ("source", "folder", "cron", "duration", "conflict_mode"):
                             if k in t:
                                 old[k] = t[k]
+                        old.setdefault("source", "local")
                         new_map[tid] = old
                         nt = self._next_trigger(old, now)
                         if nt:
                             old["_next"] = nt
                             heapq.heappush(new_heap, (nt, old))
-                            logger.debug(f"  [保留] 任务 {tid} 下次触发: {nt}")
                     else:
                         tc = dict(t)
+                        tc.setdefault("source", "local")
                         nt = self._next_trigger(tc, now)
                         if nt:
                             tc["_next"] = nt
                             heapq.heappush(new_heap, (nt, tc))
                             new_map[tid] = tc
-                            logger.info(f"  [加载] 任务 {tid} folder={tc.get('folder')} cron={cron} 下次触发: {nt}")
+                            logger.info(f"  [加载] 任务 {tid} source={tc.get('source')} folder={tc.get('folder')} cron={cron} 下次触发: {nt}")
                         else:
                             logger.warning(f"  [警告] 任务 {tid} 无法计算下次触发时间 (cron={cron})")
                 except Exception as e:
@@ -296,7 +277,6 @@ class TaskScheduler:
             logger.info(f"[TaskScheduler] 加载完成: 有效任务 {len(self._task_map)} 个, 堆大小 {len(self._heap)}")
 
     def _loop(self):
-        """每秒检查堆顶"""
         last_heartbeat = 0
         while self._running:
             try:
@@ -307,8 +287,7 @@ class TaskScheduler:
 
                 with self._state_lock:
                     while self._heap and self._heap[0][1]["id"] not in self._task_map:
-                        removed = heapq.heappop(self._heap)
-                        logger.debug(f"[TaskScheduler] 清理已删除任务: {removed[1]['id']}")
+                        heapq.heappop(self._heap)
 
                     if not self._heap:
                         time.sleep(1)
@@ -317,68 +296,67 @@ class TaskScheduler:
                     nt, task = self._heap[0]
                     if nt > now:
                         wait_sec = (nt - now).total_seconds()
-                        if 0 < wait_sec <= 60:
-                            logger.info(f"[TaskScheduler] 等待任务 {task['id']} 触发, 还剩 {int(wait_sec)} 秒")
                         time.sleep(min(wait_sec, 1))
                         continue
 
                     heapq.heappop(self._heap)
-                    logger.info(f"[TaskScheduler] 触发! 任务 {task['id']} folder={task['folder']} cron={task.get('cron')}")
+                    logger.info(f"[TaskScheduler] 触发! 任务 {task['id']} source={task.get('source','local')} folder={task['folder']} cron={task.get('cron')}")
 
                     if task["id"] not in self._task_map:
-                        logger.warning(f"[TaskScheduler] 任务 {task['id']} 已不在任务列表中, 跳过")
                         continue
 
                     if self._current["task_id"] is not None:
                         mode = task.get("conflict_mode", "discard")
                         if mode == "discard":
-                            logger.info(f"[TaskScheduler] 冲突=discard, 跳过任务 {task['id']}")
                             self._reschedule(task, now)
                             continue
                         elif mode == "wait":
-                            logger.info(f"[TaskScheduler] 冲突=wait, 延迟任务 {task['id']}")
                             heapq.heappush(self._heap, (now + timedelta(seconds=self.WAIT_DELAY), task))
                             continue
                         elif mode == "preempt":
-                            logger.info(f"[TaskScheduler] 冲突=preempt, 抢占任务 {task['id']}")
                             self._current["stop_requested"] = True
                             self.player_state.stop()
                             time.sleep(2)
 
                     self._current = {
                         "task_id": task["id"],
+                        "source": task.get("source", "local"),
                         "folder": task["folder"],
                         "conflict_mode": task.get("conflict_mode", "discard"),
                         "stop_requested": False
                     }
-                    logger.info(f"[TaskScheduler] 开始执行任务 {task['id']} folder={task['folder']}")
+                    logger.info(f"[TaskScheduler] 开始执行任务 {task['id']} source={task.get('source','local')} folder={task['folder']}")
                     threading.Thread(target=self._execute, args=(task,), daemon=True).start()
                     self._reschedule(task, now)
                 time.sleep(1)
-
             except Exception as e:
                 logger.error(f"[TaskScheduler] 主循环异常: {e}", exc_info=True)
                 time.sleep(10)
 
     def _execute(self, task):
-        """执行任务（独立线程）"""
         tid = task["id"]
+        source = task.get("source", "local") or "local"
         folder = task["folder"]
         duration = task.get("duration", 20) * 60
         start = time.time()
-        end_time = start + duration  # 锁死的结束时间
+        end_time = start + duration
         version = self._version
         stop_reason = "duration_expired"
 
-        logger.info(f"[TaskScheduler] 任务 {tid} 开始播放 folder={folder} duration={duration}s, 将于 {datetime.fromtimestamp(end_time).strftime('%Y-%m-%d %H:%M:%S')} 结束")
+        logger.info(f"[TaskScheduler] 任务 {tid} 开始播放 source={source} folder={folder} duration={duration}s")
 
-        files = self.player_state.router.list_files(folder)
-        if not files:
-            logger.error(f"[TaskScheduler] 文件夹 {folder} 没有音频文件, 任务终止")
-            return
+        if source == "local":
+            try:
+                files = self.player_state.router.list_files(folder)
+                if not files:
+                    logger.error(f"[TaskScheduler] 本地文件夹 {folder} 没有音频文件, 任务终止")
+                    return
+            except Exception as e:
+                logger.error(f"[TaskScheduler] 检查本地文件夹失败: {e}")
+                return
 
         try:
-            if not self._play(folder):
+            if not self._play(folder, source):
                 logger.error(f"[TaskScheduler] 任务 {tid} 播放失败")
                 stop_reason = "play_failed"
                 return
@@ -390,18 +368,15 @@ class TaskScheduler:
                 logger.warning(f"[TaskScheduler] 任务 {tid} 未能获取到播放 URL")
 
             recover = 0
-            while time.time() < end_time:  # 用绝对时间比较
+            while time.time() < end_time:
                 with self._state_lock:
                     if self._current["stop_requested"]:
-                        logger.info(f"[TaskScheduler] 任务 {tid} 被手动停止")
                         stop_reason = "manual_stop"
                         return
                     if self._current["task_id"] != tid:
-                        logger.info(f"[TaskScheduler] 任务 {tid} 被抢占")
                         stop_reason = "preempted"
                         return
                     if self._version != version:
-                        logger.info(f"[TaskScheduler] 任务 {tid} 配置已变更, 退出")
                         stop_reason = "config_changed"
                         return
 
@@ -414,7 +389,6 @@ class TaskScheduler:
 
                 if st.get("state") == "stopped":
                     if recover >= self.RECOVER_MAX:
-                        logger.info(f"[TaskScheduler] 任务 {tid} 达到最大恢复次数，结束")
                         stop_reason = "recover_failed"
                         return
                     logger.info(f"[TaskScheduler] 任务 {tid} 设备停止, 尝试恢复 (第{recover+1}次)")
@@ -422,17 +396,15 @@ class TaskScheduler:
                     try:
                         new_status = self.player_state.get_status()
                         if new_status.get("state") == "stopped":
-                            if not self._play(folder):
-                                logger.error(f"[TaskScheduler] 任务 {tid} 恢复播放失败")
+                            if not self._play(folder, source):
                                 stop_reason = "play_failed"
                                 return
                             recover += 1
                             new_url = self._wait_url()
                             if new_url:
                                 url = new_url
-                                logger.info(f"[TaskScheduler] 任务 {tid} 恢复后获取到 URL: {url[:60]}...")
                         else:
-                            logger.info(f"[TaskScheduler] 任务 {tid} 设备已恢复，不需要重新播放")
+                            logger.info(f"[TaskScheduler] 任务 {tid} 设备已恢复")
                     except Exception as e:
                         logger.warning(f"[TaskScheduler] 任务 {tid} 检查状态异常: {e}")
                     time.sleep(3)
@@ -444,7 +416,6 @@ class TaskScheduler:
                         cf = self._folder(cu)
                         tf = self._folder(url)
                         if cf and tf and cf != tf:
-                            logger.info(f"[TaskScheduler] 任务 {tid} 被手动切换 (从 {tf} 到 {cf}), 退出")
                             stop_reason = "url_changed"
                             return
                     except Exception:
@@ -464,10 +435,12 @@ class TaskScheduler:
         finally:
             with self._state_lock:
                 self._current["task_id"] = None
+                self._current["source"] = "local"
                 self._current["folder"] = None
                 self._current["stop_requested"] = False
                 self._history.insert(0, {
                     "id": tid,
+                    "source": source,
                     "folder": folder,
                     "executed_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                     "stop_reason": stop_reason,
@@ -477,22 +450,21 @@ class TaskScheduler:
                 if len(self._history) > 5:
                     self._history.pop()
 
-    def _play(self, folder):
-        """播放（带超时）"""
-        f = self._executor.submit(self.player_state.resume, folder=folder)
+    def _play(self, folder, source="local"):
+        """统一调用 player_state.resume(folder, source)"""
         try:
+            f = self._executor.submit(self.player_state.resume, folder=folder, source=source)
             ok, msg = f.result(timeout=self.PLAY_TIMEOUT)
-            return ok
+            return bool(ok)
         except TimeoutError:
-            logger.error(f"[TaskScheduler] 播放超时: {folder}")
+            logger.error(f"[TaskScheduler] 播放超时: source={source} folder={folder}")
             return False
         except Exception as e:
             logger.error(f"[TaskScheduler] 播放异常: {e}")
             return False
 
     def _wait_url(self):
-        """等待设备返回 URL"""
-        for i in range(10):
+        for _ in range(10):
             time.sleep(0.5)
             try:
                 url = self.player_state.get_status().get("url", "")
@@ -507,25 +479,26 @@ class TaskScheduler:
         if nt:
             task["_next"] = nt
             heapq.heappush(self._heap, (nt, task))
-            logger.debug(f"[TaskScheduler] 任务 {task['id']} 下次触发: {nt}")
-        else:
-            logger.warning(f"[TaskScheduler] 任务 {task['id']} 无法计算下次触发时间")
 
     def _next_trigger(self, task, now):
         cron = task.get("cron", "")
         if not cron:
             return None
-        next_time = get_next_cron_time(cron, now)
-        if next_time:
-            logger.debug(f"[TaskScheduler] cron={cron} 下次执行: {next_time}")
-        else:
-            logger.warning(f"[TaskScheduler] 无法计算下次触发时间: cron={cron}")
-        return next_time
+        return get_next_cron_time(cron, now)
 
     def _folder(self, url):
+        """兼容 /audio/<folder>/<file> 和 /media/local|minio/.../<file>"""
         try:
-            from urllib.parse import unquote
-            m = re.search(r'/audio/(.+)/[^/]+$', unquote(url))
-            return m.group(1) if m else ""
-        except:
+            u = unquote(url.split('?', 1)[0])
+            m = re.search(r'/audio/(.+)/[^/]+$', u)
+            if m:
+                return m.group(1)
+            m = re.search(r'/media/(?:local|minio/[^/]+)/(.+)/[^/]+$', u)
+            if m:
+                return m.group(1)
             return ""
+        except Exception:
+            return ""
+
+
+

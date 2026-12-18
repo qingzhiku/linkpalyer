@@ -20,7 +20,7 @@
         .toolbar-card { margin-bottom: 14px; border-radius: 8px; }
         .toolbar-card .el-card__body { padding: 12px 16px; }
         .toolbar-inner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .toolbar-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+        .toolbar-left { display: flex; align-items: center; gap: 8px; flex: 1; flex-wrap: wrap; }
         .toolbar-right { display: flex; align-items: center; gap: 8px; }
         .search-input { width: 220px; }
         .dir-breadcrumb { margin-bottom: 10px; padding: 6px 0; display: flex; align-items: center; border-bottom: 1px solid #ebeef5; }
@@ -33,194 +33,139 @@
         .action-btns { display: flex; gap: 4px; justify-content: center; }
         .empty-state { text-align: center; padding: 60px 0; }
         mark { background: #fff3cd; padding: 0 2px; border-radius: 2px; }
-        .upload-drawer-content { padding: 20px; }
-        .upload-zone { border: 2px dashed #dcdfe6; padding: 30px 20px; text-align: center; border-radius: 8px; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; }
-        .upload-zone:hover, .upload-zone.dragover { border-color: #409eff; background: #ecf5ff; }
-        .upload-zone .el-icon { font-size: 42px; color: #c0c4cc; margin-bottom: 10px; }
-        .upload-list { margin-top: 12px; }
-        .file-card { border-radius: 8px; overflow: hidden; }
-        .file-card .el-card__body { padding: 0; }
-        .file-card .dir-breadcrumb { padding: 14px 16px 14px 16px; margin-bottom: 0; border-bottom: 1px solid #ebeef5; }
-        .file-card .dir-breadcrumb a { font-size: 16px; font-weight: 800 }
-        .file-card .table-wrapper { padding: 0 16px; }
-        .file-card .pagination-wrapper { padding: 12px 16px; border-top: 1px solid #ebeef5; display: flex; justify-content: space-between; align-items: center; }
-        .file-card .pagination-wrapper .count { color: #909399; font-size: 13px; }
-        .clipboard-badge { display: inline-flex; align-items: center; gap: 4px; }
         .paste-badge .el-badge__content { background-color: #67c23a !important; top: 8px; right: 6px; }
-        /* 编辑器容器 */
-        .monaco-editor-container {
-            width: 100%;
-            height: 65vh;
-            border: 1px solid #e4e7ed;
+        .monaco-editor-container { width: 100%; height: 65vh; border: 1px solid #e4e7ed; border-radius: 8px; overflow: hidden; }
+        .editor-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px; background: linear-gradient(135deg, #f5f7fa 0%, #ecf5ff 100%); border: 1px solid #e4e7ed; border-bottom: none; border-radius: 8px 8px 0 0; font-size: 13px; color: #606266; }
+        .editor-header .file-name { font-weight: 600; color: #303133; display: flex; align-items: center; gap: 6px; }
+        .editor-body { border: 1px solid #e4e7ed; border-radius: 0 0 8px 8px; overflow: hidden; }
+        .source-bar { display: flex; align-items: center; gap: 8px; padding: 0 2px 10px 2px; flex-wrap: wrap; }
+
+        /* 上传抽屉 */
+        .upload-drawer-content { padding: 0 4px; }
+        .upload-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .upload-zone {
+            border: 2px dashed #dcdfe6;
+            padding: 34px 20px;
+            text-align: center;
             border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 14px;
+            background: #fafafa;
         }
-
-        /* 编辑器顶部文件信息栏 */
-        .editor-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: linear-gradient(135deg, #f5f7fa 0%, #ecf5ff 100%);
-            border: 1px solid #e4e7ed;
-            border-bottom: none;
-            border-radius: 8px 8px 0 0;
-            font-size: 13px;
-            color: #606266;
-        }
-
-        .editor-header .file-name {
-            font-weight: 600;
-            color: #303133;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .editor-body {
-            border: 1px solid #e4e7ed;
-            border-radius: 0 0 8px 8px;
-            overflow: hidden;
-        }
+        .upload-zone:hover, .upload-zone.dragover { border-color: #409eff; background: #ecf5ff; }
+        .upload-zone-icon { font-size: 46px; color: #c0c4cc; margin-bottom: 6px; }
+        .upload-progress-box { background: #f5f7fa; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+        .progress-header { display: flex; justify-content: space-between; font-size: 13px; color: #606266; margin-bottom: 8px; gap: 10px; }
+        .progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .progress-row:last-child { margin-bottom: 0; }
+        .progress-label { font-size: 12px; color: #909399; width: 56px; flex-shrink: 0; }
+        .progress-percent { font-size: 12px; color: #606266; width: 40px; text-align: right; flex-shrink: 0; }
+        .upload-list-header { font-size: 13px; color: #606266; margin-bottom: 6px; }
+        .upload-file-list { max-height: 320px; overflow-y: auto; border: 1px solid #ebeef5; border-radius: 6px; background: #fff; }
+        .upload-file-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #f2f6fc; }
+        .upload-file-item:last-child { border-bottom: none; }
+        .upload-file-item.is-uploading { background: #ecf5ff; }
+        .upload-file-item.is-success { background: #f0f9eb; }
+        .upload-file-item.is-error { background: #fef0f0; }
+        .upload-file-item .file-icon { font-size: 16px; flex-shrink: 0; }
+        .upload-file-item .file-info { flex: 1; min-width: 0; }
+        .upload-file-item .file-name { font-size: 13px; color: #303133; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .upload-file-item .file-sub { display: flex; gap: 8px; font-size: 12px; color: #909399; margin-top: 2px; }
+        .upload-empty { text-align: center; color: #c0c4cc; font-size: 13px; padding: 24px 0; }
     </style>
 </head>
 <body>
     <div id="app">
         <el-container style="height:100vh">
-            <!-- 左侧导航 -->
             <el-aside width="210px" style="background: #304156;">
-                <div style="padding: 18px 16px; font-size: 17px; font-weight: 700; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); letter-spacing: 1px;">
-                    <el-link href="/" style="display:block; padding: 15px 16px;">
-                        <el-text style="font-size: 17px; font-weight: 700; color: #fff; letter-spacing: 1px;">
-                            📻 LinkPlay
-                        </el-text>
-                    </el-link>
-                </div>
-                <el-menu
-                    :default-active="activeMenu"
-                    background-color="#304156"
-                    text-color="#bfcbd9"
-                    active-text-color="#fff"
-                    style="border-right: none;"
-                    @select="handleMenuSelect"
-                >
-                    <el-menu-item index="/">
-                        <el-icon><home-filled /></el-icon>
-                        <span>首页</span>
-                    </el-menu-item>
-                    <el-menu-item index="/files">
-                        <el-icon><folder-opened /></el-icon>
-                        <span>文件管理</span>
-                    </el-menu-item>
-                    <el-menu-item index="/tasks">
-                        <el-icon><Timer /></el-icon>
-                        <span>定时任务</span>
-                    </el-menu-item>
-                    <el-menu-item index="/config">
-                        <el-icon><Setting /></el-icon>
-                        <span>配置</span>
-                    </el-menu-item>
-                </el-menu>
+                {[% include 'nav.html' %]}
             </el-aside>
-
-            <!-- 右侧主区域 -->
             <el-main>
-                <!-- 面包屑 -->
                 <div class="breadcrumb-bar">
                     <el-breadcrumb separator="/">
                         <el-breadcrumb-item><a href="/">首页</a></el-breadcrumb-item>
                         <el-breadcrumb-item>文件管理</el-breadcrumb-item>
                     </el-breadcrumb>
                 </div>
-
-                <!-- 内容区 -->
                 <div class="content-area">
-                    <!-- 工具栏 -->
+                    <div class="source-bar">
+                        <span style="font-size:13px;color:#606266;">管理对象：</span>
+                        <el-select v-model="currentSource" @change="onSourceChange" style="width: 420px;">
+                            <el-option v-for="s in storages" :key="s.source"
+                                       :label="(s.type === 'local' ? '🏠 ' : '🌐 ') + s.display"
+                                       :value="s.source" />
+                        </el-select>
+                        <el-tag v-if="currentSource !== 'local'" type="info" size="small">远程操作直接作用于 MinIO 对象</el-tag>
+                    </div>
+
                     <el-card shadow="never" class="toolbar-card">
                         <div class="toolbar-inner">
                             <div class="toolbar-left">
-                                <!-- 第一组：新建/上传/刷新 -->
                                 <el-button-group>
                                     <el-button type="primary" @click="showCreateDialog">📁 新建</el-button>
                                     <el-button type="primary" @click="openUploadDrawer">📤 上传</el-button>
                                     <el-button type="primary" @click="refreshList">🔄 刷新</el-button>
                                 </el-button-group>
-                                <!-- 分隔线 -->
                                 <span style="color:#dcdfe6;margin:0 4px;">|</span>
-                                <!-- 第二组：批量操作 -->
                                 <el-button-group>
                                     <el-button :disabled="selectedItems.length === 0" @click="batchDelete">🗑️ 删除</el-button>
                                     <el-button :disabled="selectedItems.length === 0" @click="batchMove">✂️ 移动</el-button>
                                     <el-button :disabled="selectedItems.length === 0" @click="batchCopy">📋 复制</el-button>
                                 </el-button-group>
-                                <!-- 粘贴按钮 -->
                                 <template v-if="showPaste">
                                     <span style="color:#dcdfe6;margin:0 4px;">|</span>
                                     <el-badge :value="clipboard.count" :max="99" class="paste-badge">
-                                        <el-button type="success" @click="pasteFiles">
-                                            📋 粘贴
-                                        </el-button>
+                                        <el-button type="success" @click="pasteFiles">📋 粘贴</el-button>
                                     </el-badge>
                                     <el-button size="small" text @click="cancelClipboard">✕</el-button>
                                 </template>
                             </div>
                             <div class="toolbar-right">
-                                <el-input
-                                    v-model="searchKeyword"
-                                    placeholder="搜索文件名..."
-                                    clearable
-                                    class="search-input"
-                                    @clear="resetSearch"
-                                    @keyup.enter="doSearch"
-                                >
-                                    <template #prefix>
-                                        <el-icon><Search /></el-icon>
-                                    </template>
+                                <el-input v-model="searchKeyword" placeholder="搜索文件名..." clearable class="search-input"
+                                          @clear="resetSearch" @keyup.enter="doSearch">
+                                    <template #prefix><el-icon><Search /></el-icon></template>
                                 </el-input>
                             </div>
                         </div>
                     </el-card>
 
-                    <!-- 文件卡片 -->
                     <el-card shadow="never" class="file-card">
-                        <!-- 目录面包屑 -->
                         <div class="dir-breadcrumb" v-if="!isSearching">
                             <el-breadcrumb separator="/">
                                 <el-breadcrumb-item>
-                                    <a href="#" @click.prevent="navigateTo('')">📂 根目录</a>
+                                    <a href="#" @click.prevent="navigateTo('')">{{ currentSourceLabel }}</a>
                                 </el-breadcrumb-item>
                                 <el-breadcrumb-item v-for="(crumb, idx) in breadcrumbs" :key="idx">
                                     <a href="#" @click.prevent="navigateTo(crumb.path)">{{ crumb.name }}</a>
                                 </el-breadcrumb-item>
                             </el-breadcrumb>
+                            <span class="count">共 {{ totalItems }} 项</span>
                         </div>
 
-                        <!-- 搜索结果信息 -->
                         <div style="padding:14px 16px 0 16px;color:#909399;font-size:13px" v-if="isSearching">
-                            搜索结果: "<strong>{{ searchKeyword }}</strong>" — 
+                            搜索结果: "<strong>{{ searchKeyword }}</strong>" —
                             找到 <strong>{{ searchResults.length }}</strong> 个匹配项
                             <el-button size="small" text @click="resetSearch">✕ 关闭</el-button>
                         </div>
 
-                        <!-- 文件列表 -->
                         <div class="table-wrapper" v-loading="loading">
                             <div class="empty-state" v-if="displayItems.length === 0">
                                 <el-empty :description="isSearching ? '未找到匹配的项目' : '此目录为空'" />
                                 <p v-if="!isSearching" style="color:#909399;margin-top:8px">请上传文件或创建文件夹</p>
                             </div>
-
-                            <el-table v-else ref="fileTable" :data="displayItems" highlight-current-row @row-click="handleRowClick" @selection-change="onSelectionChange" style="width: 100%">
-                                <el-table-column type="selection" width="55">
-                                </el-table-column>
+                            <el-table v-else ref="fileTable" :data="displayItems" highlight-current-row
+                                      @row-click="handleRowClick" @selection-change="onSelectionChange" style="width: 100%">
+                                <el-table-column type="selection" width="55" />
                                 <el-table-column label="名称" min-width="240">
                                     <template #default="{ row }">
                                         <span v-html="getIcon(row)" style="font-size:16px; margin-right: 5px;"> </span>
-                                        <span v-if="row.type === 'folder'" class="folder-link" @click.stop="navigateTo(row.folder_path || row.name)">
+                                        <span v-if="row.type === 'folder'" class="folder-link"
+                                              @click.stop="navigateTo(row.folder_path || row.name)">
                                             <span v-html="highlight(row.name)"></span>
                                         </span>
-                                        <span v-else class="file-link" @click.stop="viewFile(row)">
+                                        <span v-else class="file-link"
+                                              @click.stop="row.type === 'audio' ? playAudio(row) : viewFile(row)">
                                             <span v-html="highlight(row.name)"></span>
                                         </span>
                                         <el-tag v-if="isSearching && row.path" size="small" type="info" class="path-tag">{{ row.path }}</el-tag>
@@ -233,26 +178,21 @@
                                     </template>
                                 </el-table-column>
                                 <el-table-column label="修改时间" width="145" align="center">
-                                    <template #default="{ row }">
-                                        {{ row.modified_time || '-' }}
-                                    </template>
+                                    <template #default="{ row }">{{ row.modified_time || '-' }}</template>
                                 </el-table-column>
                                 <el-table-column label="操作" fixed="right" width="235" align="center">
                                     <template #default="{ row }">
                                         <div class="action-btns">
-                                            <!-- 文件夹 -->
                                             <template v-if="row.type === 'folder'">
                                                 <el-button type="primary" size="small" text @click.stop="navigateTo(row.folder_path || row.name)">打开</el-button>
                                                 <el-button type="warning" size="small" text @click.stop="showRenameDialog(row)">重命名</el-button>
                                                 <el-button type="danger" size="small" text @click.stop="deleteFolder(row.name)">删除</el-button>
                                             </template>
-                                            <!-- 音频 -->
                                             <template v-else-if="row.type === 'audio'">
                                                 <el-button type="primary" size="small" text @click.stop="playAudio(row)">播放</el-button>
                                                 <el-button type="warning" size="small" text @click.stop="showRenameDialog(row)">重命名</el-button>
                                                 <el-button type="danger" size="small" text @click.stop="deleteFile(row.name)">删除</el-button>
                                             </template>
-                                            <!-- 普通文件 -->
                                             <template v-else>
                                                 <el-button type="primary" size="small" text @click.stop="viewFile(row)">查看</el-button>
                                                 <el-button type="warning" size="small" text @click.stop="showRenameDialog(row)">重命名</el-button>
@@ -264,34 +204,24 @@
                             </el-table>
                         </div>
 
-                        <!-- 分页 + 统计 -->
                         <div class="pagination-wrapper">
                             <span class="count">共 {{ totalItems }} 项</span>
-                            <el-pagination
-                                v-model:current-page="currentPage"
-                                :page-size="pageSize"
-                                :total="totalItems"
-                                layout="prev, pager, next, sizes, jumper"
-                                @current-change="changePage"
-                                @size-change="changePageSize"
-                                background
-                                small
-                            />
+                            <el-pagination v-model:current-page="currentPage" :page-size="pageSize" :total="totalItems"
+                                           layout="prev, pager, next, sizes, jumper"
+                                           @current-change="changePage" @size-change="changePageSize" background small />
                         </div>
                     </el-card>
                 </div>
             </el-main>
         </el-container>
 
-        <!-- 新建文件夹对话框 -->
+        <!-- 新建文件夹 -->
         <el-dialog v-model="showDialog" title="📁 新建文件夹" width="420px">
             <div style="margin-bottom:12px;padding:8px 12px;background:#f5f7fa;border-radius:4px;font-size:13px;color:#909399;">
                 当前位置：/<strong>{{ currentPath || '根目录' }}</strong>
             </div>
             <el-form @submit.prevent="createFolder">
-                <el-form-item>
-                    <el-input v-model="newFolderName" placeholder="输入文件夹名称" />
-                </el-form-item>
+                <el-form-item><el-input v-model="newFolderName" placeholder="输入文件夹名称" /></el-form-item>
             </el-form>
             <template #footer>
                 <el-button @click="showDialog=false">取消</el-button>
@@ -299,12 +229,10 @@
             </template>
         </el-dialog>
 
-        <!-- 重命名对话框 -->
+        <!-- 重命名 -->
         <el-dialog v-model="renameDialogVisible" title="✏️ 重命名" width="380px">
             <el-form @submit.prevent="confirmRename">
-                <el-form-item>
-                    <el-input v-model="renameNewName" placeholder="输入新名称" />
-                </el-form-item>
+                <el-form-item><el-input v-model="renameNewName" placeholder="输入新名称" /></el-form-item>
             </el-form>
             <template #footer>
                 <el-button @click="renameDialogVisible=false">取消</el-button>
@@ -313,84 +241,146 @@
         </el-dialog>
 
         <!-- 上传抽屉 -->
-        <el-drawer v-model="drawerVisible" title="📤 上传文件" direction="rtl" size="400px">
+        <el-drawer
+            v-model="drawerVisible"
+            title="📤 上传文件"
+            direction="rtl"
+            size="640px"
+            :close-on-click-modal="!uploading"
+            :before-close="handleDrawerClose"
+        >
             <div class="upload-drawer-content">
-                <div class="upload-zone" 
-                     @dragover.prevent="isDragging=true" 
-                     @dragleave.prevent="isDragging=false" 
-                     @drop.prevent="handleDrop"
-                     :class="{'dragover': isDragging}"
-                     @click="triggerUpload">
+                <div class="upload-top-bar">
+                    <div style="display:flex; gap:8px;">
+                        <el-button type="primary" @click="triggerUploadFiles">上传文件</el-button>
+                        <el-button type="primary" plain @click="triggerUploadFolder">上传文件夹</el-button>
+                    </div>
+                    <el-button :disabled="uploading || pendingFiles.length === 0" @click="clearPendingFiles">清空列表</el-button>
+                </div>
+
+                <div
+                    class="upload-zone"
+                    :class="{'dragover': isDragging}"
+                    @dragover.prevent="isDragging=true"
+                    @dragleave.prevent="isDragging=false"
+                    @drop.prevent="handleDrop"
+                    @click="triggerUploadFiles"
+                >
                     <div v-if="!isDragging">
-                        <el-icon><UploadFilled /></el-icon>
-                        <p style="color:#606266;margin-bottom:4px">拖拽文件到此处</p>
-                        <p style="color:#909399;font-size:12px">支持 mp3, wav, m4a, flac, ogg</p>
+                        <el-icon class="upload-zone-icon"><UploadFilled /></el-icon>
+                        <p style="color:#606266;margin:4px 0;">将需要上传的文件拖拽到此处</p>
+                        <p style="color:#909399;font-size:12px;">或点击选择文件，支持 mp3 / wav / m4a / flac / ogg</p>
                     </div>
                     <div v-else>
-                        <el-icon style="font-size:42px;color:#409eff"><UploadFilled /></el-icon>
-                        <p style="font-weight:bold;color:#409eff">释放以上传文件</p>
+                        <el-icon class="upload-zone-icon" style="color:#409eff;"><UploadFilled /></el-icon>
+                        <p style="font-weight:bold;color:#409eff;">释放以上传文件</p>
                     </div>
                 </div>
 
-                <el-progress v-if="uploading" :percentage="uploadProgress" :stroke-width="6" style="margin-bottom:12px" />
-
-                <div class="upload-list" v-if="uploadedFiles.length > 0">
-                    <h4 style="margin-bottom:8px;font-size:14px;color:#303133">已上传文件</h4>
-                    <el-timeline>
-                        <el-timeline-item v-for="(f, idx) in uploadedFiles" :key="idx" :timestamp="f.time" :type="f.status === 'success' ? 'success' : 'danger'">
-                            {{ f.name }}
-                        </el-timeline-item>
-                    </el-timeline>
+                <div v-if="uploading || uploadProgress > 0" class="upload-progress-box">
+                    <div class="progress-header">
+                        <span v-if="uploading">正在上传【{{ currentUploadName }}】...</span>
+                        <span v-else>上传完成</span>
+                        <span>{{ uploadDoneCount }} / {{ pendingFiles.length }}</span>
+                    </div>
+                    <div class="progress-row">
+                        <span class="progress-label">总进度</span>
+                        <el-progress
+                            :percentage="uploadProgress"
+                            :stroke-width="8"
+                            :show-text="false"
+                            style="flex:1;"
+                        />
+                        <span class="progress-percent">{{ uploadProgress }}%</span>
+                    </div>
+                    <div v-if="currentFileProgress > 0 || uploading" class="progress-row">
+                        <span class="progress-label">当前文件</span>
+                        <el-progress
+                            :percentage="currentFileProgress"
+                            :stroke-width="6"
+                            :show-text="false"
+                            :status="currentFileError ? 'exception' : undefined"
+                            style="flex:1;"
+                        />
+                        <span class="progress-percent">{{ currentFileProgress }}%</span>
+                    </div>
                 </div>
 
-                <el-button type="primary" @click="triggerUpload" style="width:100%;margin-top:8px">
-                    <el-icon style="margin-right:4px"><FolderOpened /></el-icon>
-                    选择文件
-                </el-button>
-                <input type="file" ref="fileInput" multiple accept=".mp3,.wav,.m4a,.flac,.ogg" @change="handleUpload" style="display:none">
-            </div>
-        </el-drawer>
+                <div class="upload-list" v-if="pendingFiles.length > 0">
+                    <div class="upload-list-header">待上传文件 ({{ pendingFiles.length }})</div>
+                    <div class="upload-file-list">
+                        <div
+                            v-for="(f, idx) in pendingFiles"
+                            :key="f.uid"
+                            class="upload-file-item"
+                            :class="{
+                                'is-uploading': f.status === 'uploading',
+                                'is-success': f.status === 'success',
+                                'is-error': f.status === 'error'
+                            }"
+                        >
+                            <span class="file-icon">{{ getIcon({ name: f.name, suffix: getSuffix(f.name), type: isAudioName(f.name) ? 'audio' : 'other' }) }}</span>
+                            <div class="file-info">
+                                <div class="file-name" :title="f.relPath || f.name">{{ f.relPath || f.name }}</div>
+                                <div class="file-sub">
+                                    <span>{{ formatSize(f.size) }}</span>
+                                    <span v-if="f.status === 'pending'">等待上传</span>
+                                    <span v-else-if="f.status === 'uploading'">上传中...</span>
+                                    <span v-else-if="f.status === 'success'" style="color:#67c23a;">✓ 成功</span>
+                                    <span v-else-if="f.status === 'error'" style="color:#f56c6c;">✗ {{ f.error || '失败' }}</span>
+                                </div>
+                            </div>
+                            <el-button
+                                v-if="f.status === 'pending' && !uploading"
+                                type="danger"
+                                link
+                                size="small"
+                                @click="removePendingFile(idx)"
+                            >✕</el-button>
+                        </div>
+                    </div>
+                </div>
 
-        <!-- Monaco 编辑器对话框 -->
-        <el-dialog 
-            v-model="editorVisible" 
-            :title="null"
-            width="85%" 
-            :before-close="closeEditor"
-            destroy-on-close
-            style="max-width:1400px"
-            class="editor-dialog"
-        >
-            <template #header>
-                <div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600">
-                    <el-icon><Edit /></el-icon>
-                    编辑文件
+                <div v-else class="upload-empty">请选择文件或拖拽文件到上方区域</div>
+            </div>
+
+            <template #footer>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <el-button :disabled="uploading" @click="closeUploadDrawer">取消</el-button>
+                    <el-button
+                        type="primary"
+                        :loading="uploading"
+                        :disabled="pendingFiles.length === 0 || uploading"
+                        @click="startUpload"
+                    >
+                        确认上传（{{ pendingFiles.length }}）
+                    </el-button>
                 </div>
             </template>
-            
+        </el-drawer>
+
+        <input type="file" ref="fileInput" multiple accept=".mp3,.wav,.m4a,.flac,.ogg" @change="handleUploadInput" style="display:none">
+        <input type="file" ref="folderInput" webkitdirectory directory multiple @change="handleUploadInput" style="display:none">
+
+        <!-- Monaco 编辑器 -->
+        <el-dialog v-model="editorVisible" :title="null" width="85%" :before-close="closeEditor"
+                   destroy-on-close style="max-width:1400px">
+            <template #header>
+                <div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600">
+                    <el-icon><Edit /></el-icon>编辑文件
+                </div>
+            </template>
             <div class="editor-header">
-                <span class="file-name">
-                    <el-icon><Document /></el-icon>
-                    {{ editingFile }}
-                </span>
+                <span class="file-name"><el-icon><Document /></el-icon>{{ editingFile }}</span>
                 <div style="display:flex;align-items:center;gap:8px">
-                    <el-tag size="small" :type="isModified ? 'warning' : 'success'" effect="plain">
-                        {{ isModified ? '未保存' : '已保存' }}
-                    </el-tag>
-                    <el-tag size="small" type="info">
-                        {{ editingFile.split('.').pop().toUpperCase() }}
-                    </el-tag>
+                    <el-tag size="small" :type="isModified ? 'warning' : 'success'" effect="plain">{{ isModified ? '未保存' : '已保存' }}</el-tag>
+                    <el-tag size="small" type="info">{{ editingFile.split('.').pop().toUpperCase() }}</el-tag>
                 </div>
             </div>
-            <div class="editor-body">
-                <div ref="editorContainer" class="monaco-editor-container"></div>
-            </div>
-            
+            <div class="editor-body"><div ref="editorContainer" class="monaco-editor-container"></div></div>
             <template #footer>
                 <el-button @click="closeEditor">取消</el-button>
-                <el-button type="primary" @click="saveFile" :loading="saving">
-                    <el-icon><Check /></el-icon> 保存
-                </el-button>
+                <el-button type="primary" @click="saveFile" :loading="saving"><el-icon><Check /></el-icon> 保存</el-button>
             </template>
         </el-dialog>
     </div>
@@ -415,47 +405,49 @@
                 const loading = ref(false);
                 const fileTable = ref(null);
 
+                const storages = ref([{ source: 'local', type: 'local', name: 'local', display: '主目录（本地）' }]);
+                const currentSource = ref('local');
+
                 const searchKeyword = ref('');
                 const isSearching = ref(false);
                 const searchResults = ref([]);
 
+                // 上传状态
                 const isDragging = ref(false);
                 const uploading = ref(false);
                 const uploadProgress = ref(0);
-                const uploadedFiles = ref([]);
+                const currentFileProgress = ref(0);
+                const currentUploadName = ref('');
+                const currentFileError = ref(false);
+                const uploadDoneCount = ref(0);
+                const pendingFiles = ref([]);
+                const drawerVisible = ref(false);
+                const fileInput = ref(null);
+                const folderInput = ref(null);
+                let uploadAbort = false;
 
                 const showDialog = ref(false);
                 const newFolderName = ref('');
-                const drawerVisible = ref(false);
-                const fileInput = ref(null);
-
                 const renameDialogVisible = ref(false);
                 const renameTarget = ref(null);
                 const renameNewName = ref('');
-
                 const selectedItems = ref([]);
-
-                // 剪贴板
-                const clipboard = ref({
-                    action: null,  // 'copy' 或 'move'
-                    items: [],
-                    count: 0
-                });
+                const clipboard = ref({ action: null, items: [], count: 0 });
 
                 const editorVisible = ref(false);
                 const editorContainer = ref(null);
                 const editingFile = ref('');
                 let editorInstance = null;
-                let editorContent = '';
                 const saving = ref(false);
                 const isModified = ref(false);
 
                 const showPaste = computed(() => clipboard.value.items.length > 0);
-
+                const currentSourceLabel = computed(() => {
+                    const s = storages.value.find(x => x.source === currentSource.value);
+                    return s ? (s.type === 'local' ? '📂 主目录' : '🌐 ' + s.display) : '📂 主目录';
+                });
                 const activeMenu = ref(window.location.pathname);
-
                 const displayItems = computed(() => isSearching.value ? searchResults.value : items.value);
-                const totalPages = computed(() => Math.ceil(totalItems.value / pageSize.value));
 
                 function getIcon(item) {
                     if (item.type === 'folder') return '📁';
@@ -473,6 +465,31 @@
                     return '📄';
                 }
 
+                function getSuffix(name) {
+                    const i = (name || '').lastIndexOf('.');
+                    return i >= 0 ? name.slice(i).toLowerCase() : '';
+                }
+                function isAudioName(name) {
+                    return ['.mp3', '.wav', '.m4a', '.flac', '.ogg'].includes(getSuffix(name));
+                }
+
+                async function loadStorages() {
+                    try {
+                        const resp = await fetch('/api/storages');
+                        const data = await resp.json();
+                        if (data.storages && data.storages.length) storages.value = data.storages;
+                    } catch (e) { console.error(e); }
+                }
+
+                function onSourceChange() {
+                    currentPath.value = '';
+                    currentPage.value = 1;
+                    breadcrumbs.value = [];
+                    selectedItems.value = [];
+                    clipboard.value = { action: null, items: [], count: 0 };
+                    loadDirectory('', 1);
+                }
+
                 async function loadDirectory(path, page) {
                     loading.value = true;
                     currentPath.value = path;
@@ -481,514 +498,446 @@
                     searchKeyword.value = '';
                     selectedItems.value = [];
                     try {
-                        const params = new URLSearchParams({ path, page: currentPage.value, page_size: pageSize.value });
+                        const params = new URLSearchParams({ path, page: currentPage.value, page_size: pageSize.value, source: currentSource.value });
                         const resp = await fetch(`/api/files?${params}`);
                         const data = await resp.json();
                         if (data.error) throw new Error(data.error);
                         items.value = data.items || [];
                         totalItems.value = data.total || 0;
                         updateBreadcrumbs();
-
-                        // 用剪贴板恢复选中
-                        restoreSelectionFromClipboard();
                     } catch (err) { ElMessage.error('加载失败: ' + err.message); }
                     finally { loading.value = false; }
-                }
-
-                // 从剪贴板恢复选中
-                function restoreSelectionFromClipboard() {
-                    if (clipboard.value.items.length === 0) return;
-                    
-                    const clipNames = clipboard.value.items.map(item => item.name);
-                    
-                    nextTick(() => {
-                        if (!fileTable.value) return;
-                        
-                        const rowsToSelect = items.value.filter(item => 
-                            clipNames.includes(item.name)
-                        );
-                        
-                        if (rowsToSelect.length > 0) {
-                            rowsToSelect.forEach(row => {
-                                fileTable.value.toggleRowSelection(row, true);
-                            });
-                        }
-                    });
                 }
 
                 function updateBreadcrumbs() {
                     breadcrumbs.value = [];
                     if (!currentPath.value) return;
                     const parts = currentPath.value.split('/').filter(Boolean);
-                    let cumPath = '';
-                    parts.forEach(part => {
-                        cumPath += (cumPath ? '/' : '') + part;
-                        breadcrumbs.value.push({ name: part, path: cumPath });
-                    });
+                    let cum = '';
+                    parts.forEach(p => { cum += (cum ? '/' : '') + p; breadcrumbs.value.push({ name: p, path: cum }); });
                 }
 
-                function handleRowClick(row) {
-                    if (row.type === 'folder') navigateTo(row.folder_path || row.name);
-                }
-
+                function handleRowClick(row) { if (row.type === 'folder') navigateTo(row.folder_path || row.name); }
                 function navigateTo(path) { loadDirectory(path, 1); }
                 function refreshList() { loadDirectory(currentPath.value, currentPage.value); }
-
-                function onSelectionChange(selection) {
-                    selectedItems.value = selection;
-                }
-
-                function clearSelection() {
-                    if (fileTable.value) {
-                        fileTable.value.clearSelection();
-                    }
-                    selectedItems.value = [];
-                }
+                function onSelectionChange(sel) { selectedItems.value = sel; }
+                function clearSelection() { if (fileTable.value) fileTable.value.clearSelection(); selectedItems.value = []; }
 
                 function doSearch() {
                     if (!searchKeyword.value.trim()) { resetSearch(); return; }
                     isSearching.value = true;
                     selectedItems.value = [];
-                    fetch(`/api/files/search?q=${encodeURIComponent(searchKeyword.value)}`)
+                    fetch(`/api/files/search?q=${encodeURIComponent(searchKeyword.value)}&source=${encodeURIComponent(currentSource.value)}`)
                         .then(r => r.json())
-                        .then(data => { 
-                            searchResults.value = (data.results || []).map(r => ({ ...r, type: r.type || 'file' })); 
+                        .then(data => {
+                            searchResults.value = data.results || [];
                             totalItems.value = data.total || searchResults.value.length;
                         })
                         .catch(err => ElMessage.error('搜索失败: ' + err.message));
                 }
-
-                function resetSearch() { 
-                    searchKeyword.value = ''; 
-                    isSearching.value = false; 
-                    searchResults.value = []; 
+                function resetSearch() {
+                    searchKeyword.value = ''; isSearching.value = false; searchResults.value = [];
                     loadDirectory(currentPath.value, currentPage.value);
                 }
-
                 function highlight(text) {
                     if (!searchKeyword.value || !isSearching.value) return text;
-                    const regex = new RegExp(`(${escapeRegExp(searchKeyword.value)})`, 'gi');
+                    const regex = new RegExp(`(${searchKeyword.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
                     return text.replace(regex, '<mark>$1</mark>');
                 }
 
-                function escapeRegExp(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-
                 function showCreateDialog() { newFolderName.value = ''; showDialog.value = true; }
-
                 async function createFolder() {
-                    if (!newFolderName.value.trim()) { ElMessage.warning('请输入文件夹名称'); return; }
+                    if (!newFolderName.value.trim()) return;
                     try {
                         const resp = await fetch('/api/directory', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ path: currentPath.value, name: newFolderName.value.trim() })
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ path: currentPath.value, name: newFolderName.value.trim(), source: currentSource.value })
                         });
                         const data = await resp.json();
-                        if (data.success) {
-                            ElMessage.success('✅ 文件夹创建成功');
-                            showDialog.value = false;
-                            newFolderName.value = '';
-                            loadDirectory(currentPath.value, 1);
-                        } else { ElMessage.error('❌ ' + (data.error || '创建失败')); }
-                    } catch (err) { ElMessage.error('❌ 创建失败: ' + err.message); }
+                        if (data.success) { ElMessage.success('✅ 创建成功'); showDialog.value = false; loadDirectory(currentPath.value, 1); }
+                        else ElMessage.error('❌ ' + (data.error || '创建失败'));
+                    } catch (err) { ElMessage.error('❌ ' + err.message); }
                 }
 
                 function showRenameDialog(item) {
-                    renameTarget.value = item;
-                    renameNewName.value = item.name;
-                    renameDialogVisible.value = true;
+                    renameTarget.value = item; renameNewName.value = item.name; renameDialogVisible.value = true;
                 }
-
                 async function confirmRename() {
-                    if (!renameNewName.value.trim()) { ElMessage.warning('请输入新名称'); return; }
-                    if (!renameTarget.value) return;
+                    if (!renameNewName.value.trim()) return;
                     try {
                         const resp = await fetch('/api/rename', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                path: currentPath.value,
-                                old_name: renameTarget.value.name,
-                                new_name: renameNewName.value.trim()
-                            })
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ path: currentPath.value, old_name: renameTarget.value.name, new_name: renameNewName.value.trim(), source: currentSource.value })
                         });
                         const data = await resp.json();
-                        if (data.success) {
-                            ElMessage.success('✅ 重命名成功');
-                            renameDialogVisible.value = false;
-                            loadDirectory(currentPath.value, currentPage.value);
-                        } else { ElMessage.error('❌ ' + (data.error || '重命名失败')); }
-                    } catch (err) { ElMessage.error('❌ 重命名失败: ' + err.message); }
+                        if (data.success) { ElMessage.success('✅ 重命名成功'); renameDialogVisible.value = false; loadDirectory(currentPath.value, currentPage.value); }
+                        else ElMessage.error('❌ ' + (data.error || '重命名失败'));
+                    } catch (err) { ElMessage.error('❌ ' + err.message); }
                 }
 
                 async function deleteFile(name) {
                     try {
-                        await ElMessageBox.confirm(`确定删除 ${name} 吗？`, '确认', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' });
+                        await ElMessageBox.confirm(`确定删除 ${name} 吗？`, '确认', { type: 'warning' });
                         const resp = await fetch('/api/files', {
-                            method: 'DELETE',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ path: currentPath.value, name })
+                            method: 'DELETE', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ path: currentPath.value, name, source: currentSource.value })
                         });
                         const data = await resp.json();
-                        if (data.success) {
-                            ElMessage.success(`✅ ${name} 已删除`);
-                            loadDirectory(currentPath.value, currentPage.value);
-                        } else { ElMessage.error('❌ ' + (data.error || '删除失败')); }
-                    } catch (err) { if (err !== 'cancel') ElMessage.error('❌ 删除失败: ' + err.message); }
+                        if (data.success) { ElMessage.success(`✅ ${name} 已删除`); loadDirectory(currentPath.value, currentPage.value); }
+                        else ElMessage.error('❌ ' + (data.error || '删除失败'));
+                    } catch (err) { if (err !== 'cancel') ElMessage.error('❌ ' + err.message); }
                 }
-
                 async function deleteFolder(name) {
                     try {
-                        await ElMessageBox.confirm(`确定删除文件夹 ${name} 及其所有内容吗？`, '确认', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' });
+                        await ElMessageBox.confirm(`确定删除文件夹 ${name} 吗？`, '确认', { type: 'warning' });
                         const resp = await fetch('/api/directory', {
-                            method: 'DELETE',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ path: currentPath.value, name })
+                            method: 'DELETE', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ path: currentPath.value, name, source: currentSource.value })
                         });
                         const data = await resp.json();
-                        if (data.success) {
-                            ElMessage.success(`✅ ${name} 已删除`);
-                            loadDirectory(currentPath.value, 1);
-                        } else { ElMessage.error('❌ ' + (data.error || '删除失败')); }
-                    } catch (err) { if (err !== 'cancel') ElMessage.error('❌ 删除失败: ' + err.message); }
+                        if (data.success) { ElMessage.success(`✅ ${name} 已删除`); loadDirectory(currentPath.value, 1); }
+                        else ElMessage.error('❌ ' + (data.error || '删除失败'));
+                    } catch (err) { if (err !== 'cancel') ElMessage.error('❌ ' + err.message); }
                 }
-
                 async function batchDelete() {
-                    if (selectedItems.value.length === 0) { ElMessage.warning('请先选择项目'); return; }
+                    if (selectedItems.value.length === 0) return;
                     try {
-                        await ElMessageBox.confirm(`确定删除选中的 ${selectedItems.value.length} 个项目吗？`, '确认', { confirmButtonText: '删除', cancelButtonText: '取消', type: 'warning' });
+                        await ElMessageBox.confirm(`确定删除选中的 ${selectedItems.value.length} 个项目吗？`, '确认', { type: 'warning' });
                         for (const item of selectedItems.value) {
-                            if (item.type === 'folder') {
-                                await fetch('/api/directory', {
-                                    method: 'DELETE',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ path: currentPath.value, name: item.name })
-                                });
-                            } else {
-                                await fetch('/api/files', {
-                                    method: 'DELETE',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify({ path: currentPath.value, name: item.name })
-                                });
-                            }
+                            const url = item.type === 'folder' ? '/api/directory' : '/api/files';
+                            await fetch(url, {
+                                method: 'DELETE', headers: {'Content-Type': 'application/json'},
+                                body: JSON.stringify({ path: currentPath.value, name: item.name, source: currentSource.value })
+                            });
                         }
-                        ElMessage.success(`✅ 已删除 ${selectedItems.value.length} 个项目`);
-                        clearSelection();
-                        loadDirectory(currentPath.value, currentPage.value);
-                    } catch (err) { if (err !== 'cancel') ElMessage.error('❌ 批量删除失败: ' + err.message); }
+                        ElMessage.success('✅ 批量删除完成');
+                        clearSelection(); loadDirectory(currentPath.value, currentPage.value);
+                    } catch (err) { if (err !== 'cancel') ElMessage.error('❌ ' + err.message); }
                 }
-
-                // 复制
                 function batchCopy() {
-                    if (selectedItems.value.length === 0) { ElMessage.warning('请先选择项目'); return; }
-                    clipboard.value = {
-                        action: 'copy',
-                        items: [...selectedItems.value],
-                        count: selectedItems.value.length
-                    };
+                    if (selectedItems.value.length === 0) return;
+                    clipboard.value = { action: 'copy', items: [...selectedItems.value], count: selectedItems.value.length };
                     ElMessage.success(`已复制 ${selectedItems.value.length} 个项目`);
-                    // clearSelection();
                 }
-
-                // 移动
                 function batchMove() {
-                    if (selectedItems.value.length === 0) { ElMessage.warning('请先选择项目'); return; }
-                    clipboard.value = {
-                        action: 'move',
-                        items: [...selectedItems.value],
-                        count: selectedItems.value.length
-                    };
+                    if (selectedItems.value.length === 0) return;
+                    clipboard.value = { action: 'move', items: [...selectedItems.value], count: selectedItems.value.length };
                     ElMessage.success(`已剪切 ${selectedItems.value.length} 个项目`);
-                    // clearSelection();
                 }
-
-                // 粘贴
                 async function pasteFiles() {
                     if (clipboard.value.items.length === 0) return;
-                    
                     const action = clipboard.value.action;
                     const apiUrl = action === 'copy' ? '/api/files/copy' : '/api/files/move';
-                    const target = currentPath.value;
-                    
-                    // 构造源路径列表
-                    const sources = clipboard.value.items.map(item => 
-                        item.full_path || (currentPath.value ? `${currentPath.value}/${item.name}` : item.name)
-                    );
-                    
+                    const sources = clipboard.value.items.map(item => item.full_path || item.name);
                     try {
                         const resp = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({ sources, target })
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ sources, target: currentPath.value, source: currentSource.value })
                         });
                         const data = await resp.json();
-                        
                         if (data.success) {
-                            ElMessage.info(`操作完成: ${data.success_count} 成功, ${data.fail_count} 失败`);
-                            
-                            if (action === 'move') {
-                                clipboard.value = { action: null, items: [], count: 0 };
-                            }
-                            
+                            ElMessage.info(`完成: ${data.success_count} 成功, ${data.fail_count} 失败`);
+                            if (action === 'move') clipboard.value = { action: null, items: [], count: 0 };
                             loadDirectory(currentPath.value, currentPage.value);
-                        } else {
-                            ElMessage.error(data.error || '操作失败');
-                        }
-                    } catch (err) {
-                        ElMessage.error('操作异常: ' + err.message);
-                    }
+                        } else ElMessage.error(data.error || '操作失败');
+                    } catch (err) { ElMessage.error('操作异常: ' + err.message); }
                 }
-
-                function cancelClipboard() {
-                    clipboard.value = { action: null, items: [], count: 0 };
-                }
-
-                function viewFile(item) {
-                    ElMessage.info('查看: ' + item.name);
-                }
+                function cancelClipboard() { clipboard.value = { action: null, items: [], count: 0 }; }
 
                 async function playAudio(item) {
                     try {
-                        const filePath = item.full_path || (currentPath.value ? `${currentPath.value}/${item.name}` : item.name);
+                        const filePath = item.full_path || item.name;
                         const resp = await fetch('/api/play', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ file: filePath })
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ file: filePath, source: currentSource.value })
                         });
                         const data = await resp.json();
-                        if (data.success) { ElMessage.success('▶️ ' + data.msg); }
-                        else { ElMessage.error('❌ ' + (data.error || '播放失败')); }
-                    } catch (err) { ElMessage.error('❌ 播放失败: ' + err.message); }
+                        if (data.success) ElMessage.success('▶️ ' + (data.msg || '播放中') + (data.note ? '（' + data.note + '）' : ''));
+                        else ElMessage.error('❌ ' + (data.error || '播放失败'));
+                    } catch (err) { ElMessage.error('❌ ' + err.message); }
                 }
 
-                function openUploadDrawer() { drawerVisible.value = true; uploadedFiles.value = []; }
-                function triggerUpload() { fileInput.value?.click(); }
+                // ===== 上传抽屉逻辑 =====
+                function openUploadDrawer() {
+                    drawerVisible.value = true;
+                }
 
-                function handleUpload(e) { uploadFiles(e.target.files); e.target.value = ''; }
-                function handleDrop(e) { isDragging.value = false; uploadFiles(e.dataTransfer.files); }
-
-                async function uploadFiles(files) {
-                    if (!files || files.length === 0) return;
-                    uploading.value = true;
-                    uploadProgress.value = 0;
-                    for (let i = 0; i < files.length; i++) {
-                        const formData = new FormData();
-                        formData.append('file', files[i]);
-                        formData.append('path', currentPath.value);
-                        uploadProgress.value = Math.round((i / files.length) * 90);
-                        try {
-                            const resp = await fetch('/api/files', { method: 'POST', body: formData });
-                            const data = await resp.json();
-                            const now = new Date();
-                            const timeStr = now.toLocaleTimeString();
-                            if (data.success) { uploadedFiles.value.push({ name: files[i].name, status: 'success', time: timeStr }); }
-                            else { uploadedFiles.value.push({ name: files[i].name, status: 'error', time: timeStr }); ElMessage.error(`❌ ${files[i].name}: ${data.error}`); }
-                        } catch (err) {
-                            const now = new Date();
-                            uploadedFiles.value.push({ name: files[i].name, status: 'error', time: now.toLocaleTimeString() });
-                            ElMessage.error(`❌ ${files[i].name}: ${err.message}`);
-                        }
+                function closeUploadDrawer() {
+                    if (uploading.value) {
+                        uploadAbort = true;
+                        ElMessage.warning('正在取消上传...');
+                        return;
                     }
-                    uploadProgress.value = 100;
-                    setTimeout(() => { uploading.value = false; uploadProgress.value = 0; }, 800);
-                    loadDirectory(currentPath.value, 1);
+                    drawerVisible.value = false;
+                    pendingFiles.value = [];
+                    uploadProgress.value = 0;
+                    currentFileProgress.value = 0;
+                    currentUploadName.value = '';
+                    uploadDoneCount.value = 0;
+                    currentFileError.value = false;
                 }
 
-                function changePage(page) { loadDirectory(currentPath.value, page); }
-
-                function changePageSize(size) {
-                    pageSize.value = size;
-                    loadDirectory(currentPath.value, 1);
+                function handleDrawerClose(done) {
+                    if (uploading.value) {
+                        ElMessage.warning('正在上传，请等待完成或先取消');
+                        return;
+                    }
+                    done();
+                    pendingFiles.value = [];
+                    uploadProgress.value = 0;
                 }
 
+                function triggerUploadFiles() {
+                    if (uploading.value) return;
+                    fileInput.value?.click();
+                }
+
+                function triggerUploadFolder() {
+                    if (uploading.value) return;
+                    folderInput.value?.click();
+                }
+
+                function handleUploadInput(e) {
+                    const files = Array.from(e.target.files || []);
+                    addPendingFiles(files);
+                    e.target.value = '';
+                }
+
+                function handleDrop(e) {
+                    isDragging.value = false;
+                    if (uploading.value) return;
+                    const files = Array.from(e.dataTransfer.files || []);
+                    addPendingFiles(files);
+                }
+
+                function addPendingFiles(fileList) {
+                    if (!fileList.length) return;
+                    for (const file of fileList) {
+                        const relPath = file.webkitRelativePath || file.name;
+                        const dup = pendingFiles.value.some(
+                            f => f.name === file.name && f.size === file.size && (f.relPath || f.name) === relPath
+                        );
+                        if (dup) continue;
+                        pendingFiles.value.push({
+                            uid: Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                            file,
+                            name: file.name,
+                            relPath,
+                            size: file.size,
+                            status: 'pending',
+                            error: ''
+                        });
+                    }
+                }
+
+                function removePendingFile(idx) {
+                    if (uploading.value) return;
+                    pendingFiles.value.splice(idx, 1);
+                }
+
+                function clearPendingFiles() {
+                    if (uploading.value) return;
+                    pendingFiles.value = [];
+                    uploadProgress.value = 0;
+                    currentFileProgress.value = 0;
+                    uploadDoneCount.value = 0;
+                }
+
+                function uploadOneFile(f, onProgress) {
+                    return new Promise((resolve, reject) => {
+                        const fd = new FormData();
+                        fd.append('file', f.file, f.relPath || f.name);
+                        fd.append('path', currentPath.value);
+                        fd.append('source', currentSource.value);
+
+                        const xhr = new XMLHttpRequest();
+                        xhr.open('POST', '/api/files');
+
+                        xhr.upload.onprogress = (ev) => {
+                            if (ev.lengthComputable && ev.total > 0) {
+                                // 浏览器到后端发送进度，最多到 95%，等 onload 才 100%
+                                const p = Math.min(Math.round((ev.loaded / ev.total) * 95), 95);
+                                onProgress(p);
+                            }
+                        };
+                        xhr.upload.onload = () => {
+                            // 数据已发完后端，进入服务器处理阶段
+                            onProgress(95);
+                        };
+                        xhr.onload = () => {
+                            try {
+                                const data = JSON.parse(xhr.responseText || '{}');
+                                if (xhr.status >= 200 && xhr.status < 300 && data.success) {
+                                    onProgress(100);
+                                    resolve(data);
+                                } else {
+                                    reject(new Error(data.error || `HTTP ${xhr.status}`));
+                                }
+                            } catch (err) {
+                                reject(new Error('响应解析失败'));
+                            }
+                        };
+                        xhr.onerror = () => reject(new Error('网络错误'));
+                        xhr.onabort = () => reject(new Error('已取消'));
+                        xhr.send(fd);
+                    });
+                }
+
+                async function startUpload() {
+                    if (uploading.value || pendingFiles.value.length === 0) return;
+
+                    uploading.value = true;
+                    uploadAbort = false;
+                    uploadProgress.value = 0;
+                    currentFileProgress.value = 0;
+                    uploadDoneCount.value = 0;
+
+                    const total = pendingFiles.value.length;
+
+                    for (let i = 0; i < pendingFiles.value.length; i++) {
+                        if (uploadAbort) break;
+                        const f = pendingFiles.value[i];
+                        if (f.status === 'success') {
+                            uploadDoneCount.value++;
+                            continue;
+                        }
+
+                        f.status = 'uploading';
+                        f.error = '';
+                        currentUploadName.value = f.name;
+                        currentFileProgress.value = 0;
+                        currentFileError.value = false;
+
+                        try {
+                            await uploadOneFile(f, (p) => {
+                                currentFileProgress.value = p;
+                                // 总进度：已完成文件 + 当前文件 95% 内
+                                const overall = ((uploadDoneCount.value + p / 100) / total) * 100;
+                                uploadProgress.value = Math.min(Math.round(overall), 99);
+                            });
+                            f.status = 'success';
+                            uploadDoneCount.value++;
+                        } catch (err) {
+                            f.status = 'error';
+                            f.error = err.message || '上传失败';
+                            currentFileError.value = true;
+                            uploadDoneCount.value++;
+                        }
+
+                        uploadProgress.value = Math.round((uploadDoneCount.value / total) * 100);
+                    }
+
+                    if (uploadAbort) {
+                        pendingFiles.value.forEach(f => {
+                            if (f.status === 'uploading') f.status = 'pending';
+                        });
+                        ElMessage.warning('已取消上传');
+                    } else {
+                        const okCount = pendingFiles.value.filter(f => f.status === 'success').length;
+                        const failCount = pendingFiles.value.filter(f => f.status === 'error').length;
+                        uploadProgress.value = 100;
+                        if (failCount === 0) {
+                            ElMessage.success(`✅ 全部上传成功（${okCount} 个）`);
+                        } else {
+                            ElMessage.warning(`上传完成：成功 ${okCount}，失败 ${failCount}`);
+                        }
+                        loadDirectory(currentPath.value, 1);
+                    }
+
+                    uploading.value = false;
+                    currentUploadName.value = '';
+                    currentFileProgress.value = 0;
+                }
+
+                function changePage(p) { loadDirectory(currentPath.value, p); }
+                function changePageSize(s) { pageSize.value = s; loadDirectory(currentPath.value, 1); }
                 function formatSize(bytes) {
                     if (!bytes || bytes === 0) return '-';
                     const units = ['B', 'KB', 'MB', 'GB'];
                     const i = Math.floor(Math.log(bytes) / Math.log(1024));
                     return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + units[i];
                 }
+                function handleMenuSelect(index) { window.location.href = index; }
 
-                function handleMenuSelect(index) {
-                    window.location.href = index;
-                }
-
-                onMounted(() => loadDirectory('', 1));
+                onMounted(async () => {
+                    await loadStorages();
+                    await loadDirectory('', 1);
+                });
 
                 function initMonaco() {
-                    return new Promise((resolve) => {
-                        if (window.monaco) {
-                            resolve();
-                            return;
-                        }
+                    return new Promise(resolve => {
+                        if (window.monaco) return resolve();
                         require.config({ paths: { vs: '/static/monaco/min/vs' } });
-                        require(['vs/editor/editor.main'], () => {
-                            resolve();
-                        });
+                        require(['vs/editor/editor.main'], () => resolve());
                     });
                 }
 
-                // 修改 viewFile 为编辑器打开
                 async function viewFile(item) {
-                    const filePath = item.full_path || (currentPath.value ? `${currentPath.value}/${item.name}` : item.name);
+                    const filePath = item.full_path || item.name;
                     const ext = (item.suffix || '').replace('.', '').toLowerCase();
-                    
-                    // 文本文件才用编辑器打开
                     const textExts = ['txt','md','json','xml','csv','log','html','css','js','py','java','c','cpp','yaml','yml','ini','conf','sh','bat'];
-                    
-                    if (!textExts.includes(ext)) {
-                        ElMessage.info('不支持编辑该类型文件: ' + item.name);
-                        return;
-                    }
-                    
+                    if (!textExts.includes(ext)) { ElMessage.info('不支持编辑该类型文件'); return; }
                     try {
                         const resp = await fetch('/api/files/read', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({ path: filePath })
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ path: filePath, source: currentSource.value })
                         });
                         const data = await resp.json();
-                        
-                        if (!data.success) {
-                            ElMessage.error(data.error);
-                            return;
-                        }
-                        
+                        if (!data.success) return ElMessage.error(data.error);
                         editingFile.value = filePath;
-                        editorContent = data.content;
                         editorVisible.value = true;
-                        
                         await nextTick();
                         await initMonaco();
-                        
-                        // 语言映射
-                        const languageMap = {
-                            'txt': 'plaintext', 'md': 'markdown', 'json': 'json',
-                            'html': 'html', 'css': 'css', 'js': 'javascript',
-                            'py': 'python', 'java': 'java', 'c': 'c', 'cpp': 'cpp',
-                            'yaml': 'yaml', 'yml': 'yaml', 'xml': 'xml',
-                            'csv': 'plaintext', 'log': 'plaintext', 'ini': 'ini',
-                            'conf': 'ini', 'sh': 'shell', 'bat': 'batch'
-                        };
-                        
-                        // 如果已有编辑器实例先销毁
-                        if (editorInstance) {
-                            editorInstance.dispose();
-                            editorInstance = null;
-                        }
-                        
-                        // 创建编辑器前，先注册一个自定义主题
-                        monaco.editor.defineTheme('linkplay', {
-                            base: 'vs',
-                            inherit: true,
-                            rules: [
-                                { token: 'comment', foreground: '6a737d' },
-                                { token: 'keyword', foreground: '409eff' },
-                                { token: 'string', foreground: '67c23a' },
-                                { token: 'number', foreground: 'e6a23c' },
-                                { token: 'type', foreground: '909399' }
-                            ],
-                            colors: {
-                                'editor.background': '#fafbfc',
-                                'editor.foreground': '#303133',
-                                'editor.lineHighlightBackground': '#ecf5ff',
-                                'editor.lineHighlightBorder': '#d9ecff',
-                                'editor.selectionBackground': '#d9ecff',
-                                'editorCursor.foreground': '#409eff',
-                                'editorLineNumber.foreground': '#c0c4cc',
-                                'editorLineNumber.activeForeground': '#409eff',
-                                'editorIndentGuide.background1': '#ebeef5',
-                                'editorWidget.background': '#ffffff',
-                                'editorWidget.border': '#dcdfe6'
-                            }
-                        });
-
-                        // 创建编辑器时用自定义主题
+                        if (editorInstance) { editorInstance.dispose(); editorInstance = null; }
                         editorInstance = monaco.editor.create(editorContainer.value, {
-                            value: editorContent,
-                            language: languageMap[ext] || 'plaintext',
-                            theme: 'linkplay',  // 用自定义主题
+                            value: data.content,
+                            language: 'plaintext',
+                            theme: 'vs',
                             automaticLayout: true,
-                            fontSize: 14,
-                            fontFamily: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-                            lineNumbers: 'on',
-                            scrollBeyondLastLine: false,
-                            minimap: { enabled: true, renderCharacters: false },
-                            wordWrap: 'on',
-                            tabSize: 4,
-                            renderLineHighlight: 'all',
-                            cursorBlinking: 'smooth',
-                            smoothScrolling: true,
-                            padding: { top: 12, bottom: 12 },
-                            bracketPairColorization: { enabled: true },
-                            guides: { indentation: true, highlightActiveIndentation: true }
+                            fontSize: 14
                         });
-
-                        editorInstance.onDidChangeModelContent(() => {
-                            isModified.value = true;
-                        });
-                        
-                    } catch (err) {
-                        ElMessage.error('打开文件失败: ' + err.message);
-                    }
+                        editorInstance.onDidChangeModelContent(() => { isModified.value = true; });
+                    } catch (err) { ElMessage.error('打开失败: ' + err.message); }
                 }
 
-                // 保存成功后重置
                 async function saveFile() {
                     if (!editorInstance) return;
-                    
                     saving.value = true;
-                    const content = editorInstance.getValue();
-                    
                     try {
                         const resp = await fetch('/api/files/write', {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({ path: editingFile.value, content })
+                            method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ path: editingFile.value, content: editorInstance.getValue(), source: currentSource.value })
                         });
                         const data = await resp.json();
-                        
-                        if (data.success) {
-                            ElMessage.success('✅ 保存成功');
-                            isModified.value = false;
-                            closeEditor();
-                        } else {
-                            ElMessage.error('❌ ' + (data.error || '保存失败'));
-                        }
-                    } catch (err) {
-                        ElMessage.error('保存失败: ' + err.message);
-                    } finally {
-                        saving.value = false;
-                    }
+                        if (data.success) { ElMessage.success('✅ 保存成功'); isModified.value = false; closeEditor(); }
+                        else ElMessage.error('❌ ' + (data.error || '保存失败'));
+                    } catch (err) { ElMessage.error(err.message); }
+                    finally { saving.value = false; }
                 }
 
-                // 关闭编辑器
                 function closeEditor() {
-                    if (editorInstance) {
-                        editorInstance.dispose();
-                        editorInstance = null;
-                    }
-                    editorVisible.value = false;
-                    editingFile.value = '';
+                    if (editorInstance) { editorInstance.dispose(); editorInstance = null; }
+                    editorVisible.value = false; editingFile.value = '';
                 }
 
                 return {
                     currentPath, currentPage, pageSize, totalItems, items, breadcrumbs, loading, activeMenu, fileTable,
+                    storages, currentSource, currentSourceLabel, onSourceChange,
                     searchKeyword, isSearching, searchResults,
-                    isDragging, uploading, uploadProgress, uploadedFiles,
-                    showDialog, newFolderName, drawerVisible, fileInput,
-                    renameDialogVisible, renameTarget, renameNewName,
-                    selectedItems,
-                    editorVisible, editorContainer, editingFile,
-                    viewFile, saveFile, closeEditor,
-                    clipboard, showPaste,
-                    displayItems, totalPages,
-                    getIcon, highlight, formatSize,
+                    isDragging, uploading, uploadProgress, currentFileProgress, currentUploadName,
+                    currentFileError, uploadDoneCount, pendingFiles, drawerVisible, fileInput, folderInput,
+                    showDialog, newFolderName, renameDialogVisible, renameTarget, renameNewName,
+                    selectedItems, editorVisible, editorContainer, editingFile,
+                    viewFile, saveFile, closeEditor, clipboard, showPaste,
+                    displayItems, getIcon, highlight, formatSize,
+                    getSuffix, isAudioName,
                     navigateTo, refreshList, doSearch, resetSearch,
-                    showCreateDialog, createFolder,
-                    showRenameDialog, confirmRename,
-                    deleteFile, deleteFolder,
-                    batchDelete, batchMove, batchCopy, pasteFiles, cancelClipboard,
-                    viewFile, playAudio, openUploadDrawer, triggerUpload, handleUpload, handleDrop,
+                    showCreateDialog, createFolder, showRenameDialog, confirmRename,
+                    deleteFile, deleteFolder, batchDelete, batchMove, batchCopy,
+                    pasteFiles, cancelClipboard, playAudio,
+                    openUploadDrawer, closeUploadDrawer, handleDrawerClose,
+                    triggerUploadFiles, triggerUploadFolder, handleUploadInput, handleDrop,
+                    addPendingFiles, removePendingFile, clearPendingFiles, startUpload,
                     changePage, changePageSize, handleRowClick, handleMenuSelect,
                     onSelectionChange, clearSelection
                 };

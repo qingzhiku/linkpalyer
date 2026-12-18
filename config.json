@@ -5,5 +5,18 @@
   "local_ip": "192.168.1.8",
   "local_port": 5001,
   "use_https": false,
-  "audio_local_path": "/app/audio"
+  "audio_local_path": "/mnt/dev/linkplay_manager/audio",
+  "audio_storages": [
+    {
+      "name": "test",
+      "type": "minio",
+      "endpoint": "http://117.143.126.105:8649",
+      "access_key": "Vu52qnzZ9qFZY9FiR4lF",
+      "secret_key": "fRUMlFDAsZHkuf0qw86yh8h7xAmGiSLpN6OpoISz",
+      "bucket": "qingzhiku",
+      "use_ssl": false,
+      "public_url": "",
+      "path": ""
+    }
+  ]
 }
